@@ -34,7 +34,7 @@ export default function ImportPage() {
           <li>Photos are added afterwards on each engine&apos;s page.</li>
         </ul>
         <Button asChild variant="outline" size="sm">
-          <a href="/admin/products/import/template">
+          <a href="/admin/products/import/template" download>
             <Download /> Download CSV template
           </a>
         </Button>
