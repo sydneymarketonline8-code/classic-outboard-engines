@@ -9,7 +9,10 @@ export const siteConfig = {
   tagline: "Outboard motors, sold on honest advice and written quotes.",
   description:
     "Browse new, used, reconditioned and classic outboard engines by brand and horsepower. Every sale starts with an enquiry and a written quote.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  url: (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.NEXT_PUBLIC_VERCEL_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}` : "http://localhost:3000")
+  ).replace(/\/$/, ""),
   country: "[COUNTRY]",
   currency: process.env.NEXT_PUBLIC_CURRENCY ?? "USD",
   business: {
