@@ -1,0 +1,209 @@
+// Classic Outboard Engines – data model
+// Run `npx prisma migrate dev` after editing.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Stroke {
+  TWO_STROKE
+  FOUR_STROKE
+  ELECTRIC
+}
+
+/// 15" short / 20" long / 25" X-long / 30" XX-long / 35"
+enum ShaftLength {
+  S15
+  L20
+  XL25
+  XXL30
+  XXXL35
+}
+
+enum StartType {
+  MANUAL
+  ELECTRIC
+}
+
+enum Steering {
+  TILLER
+  REMOTE
+}
+
+enum Trim {
+  MANUAL
+  POWER_TRIM_TILT
+}
+
+enum Rotation {
+  STANDARD
+  COUNTER
+}
+
+enum Condition {
+  NEW
+  USED
+  RECONDITIONED
+  CLASSIC_VINTAGE
+}
+
+enum StockStatus {
+  IN_STOCK
+  LOW_STOCK
+  OUT_OF_STOCK
+  AVAILABLE_TO_ORDER
+}
+
+enum EnquiryStatus {
+  NEW
+  REPLIED
+  QUOTED
+  WON
+  LOST
+  SPAM
+}
+
+enum PreferredContact {
+  EMAIL
+  PHONE
+}
+
+model Brand {
+  id                 String    @id @default(cuid())
+  name               String    @unique
+  slug               String    @unique
+  intro              String?
+  logo               String?
+  /// Only set to true once the owner confirms authorised-dealer status with the manufacturer.
+  isAuthorisedDealer Boolean   @default(false)
+  products           Product[]
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+model Product {
+  id             String       @id @default(cuid())
+  slug           String       @unique
+  brandId        String
+  brand          Brand        @relation(fields: [brandId], references: [id])
+  modelCode      String
+  title          String
+  horsepower     Float
+  stroke         Stroke
+  shaftLength    ShaftLength?
+  startType      StartType?
+  steering       Steering?
+  trim           Trim?
+  fuelSystem     String?
+  displacementCc Int?
+  weightKg       Float?
+  rotation       Rotation     @default(STANDARD)
+  condition      Condition
+  year           Int?
+  /// Engine hours – used engines only
+  hours          Int?
+  /// Internal only. Never rendered on the public site.
+  serialNumber   String?
+  /// Optional. When null the site shows "Enquire for price".
+  price          Float?
+  /// Only set when a genuine previous selling price exists (used for strike-through).
+  previousPrice  Float?
+  stockStatus    StockStatus  @default(AVAILABLE_TO_ORDER)
+  /// Shown with "Available to order", e.g. "2–3 weeks"
+  leadTime       String?
+  warrantyText   String?
+  description    String
+  inTheBox       String?
+  specs          Json?
+  images         ProductImage[]
+  seoTitle       String?
+  seoDescription String?
+  featured       Boolean      @default(false)
+  /// Placeholder products created by the seed. Shown with a "Sample" badge and excluded from sitemap/JSON-LD.
+  isSample       Boolean      @default(false)
+  published      Boolean      @default(false)
+  enquiries      Enquiry[]
+  enquiryItems   EnquiryItem[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([brandId])
+  @@index([horsepower])
+  @@index([published, createdAt])
+  @@index([condition])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  publicId  String?
+  alt       String?
+  width     Int?
+  height    Int?
+  sortOrder Int     @default(0)
+
+  @@index([productId, sortOrder])
+}
+
+model Enquiry {
+  id               String           @id @default(cuid())
+  /// Null for general enquiries. For multi-engine enquiries see `items`.
+  productId        String?
+  product          Product?         @relation(fields: [productId], references: [id], onDelete: SetNull)
+  items            EnquiryItem[]
+  name             String
+  email            String
+  phone            String?
+  postcode         String?
+  boatMake         String?
+  boatLength       String?
+  currentEngine    String?
+  message          String
+  preferredContact PreferredContact @default(EMAIL)
+  status           EnquiryStatus    @default(NEW)
+  ownerNotes       String?
+  /// Page URL the enquiry was sent from
+  source           String?
+  ipHash           String?
+  userAgent        String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([productId])
+  @@index([createdAt])
+}
+
+model EnquiryItem {
+  id        String  @id @default(cuid())
+  enquiryId String
+  enquiry   Enquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([enquiryId, productId])
+}
+
+/// Owner accounts for /admin. Create with the seed script or `npm run admin:create`.
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+/// Simple DB-backed rate limiter (per IP + action, fixed window).
+model RateLimit {
+  key         String   @id
+  count       Int      @default(0)
+  windowStart DateTime @default(now())
+}
