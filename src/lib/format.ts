@@ -3,7 +3,7 @@ import { siteConfig } from "./site-config";
 export function formatPrice(value: number | null | undefined): string | null {
   if (value == null) return null;
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(siteConfig.locale, {
       style: "currency",
       currency: siteConfig.currency,
       maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
@@ -29,7 +29,7 @@ export function slugToHp(slug: string): number | null {
 }
 
 export function formatDate(d: Date | string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(siteConfig.locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -37,7 +37,7 @@ export function formatDate(d: Date | string): string {
 }
 
 export function formatDateTime(d: Date | string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(siteConfig.locale, {
     day: "numeric",
     month: "short",
     year: "numeric",

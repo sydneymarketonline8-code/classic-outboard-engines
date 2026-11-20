@@ -166,7 +166,7 @@ export default async function HomePage() {
               d: "In stock, low stock, out of stock or available to order with the real lead time. No countdown timers.",
             },
             { icon: ShieldCheck, t: "Clear warranty terms", d: "Each listing states who honours the warranty and for how long." },
-            { icon: Truck, t: "Delivery or collection", d: "Quoted to your postcode before you commit." },
+            { icon: Truck, t: "Delivery or collection", d: "Quoted to your ZIP code before you commit." },
           ].map((f) => (
             <li key={f.t} className="rounded-xl border bg-white p-6">
               <f.icon className="size-7 text-marine" />
@@ -276,7 +276,7 @@ function CategoryCard({
         <span className="mt-0.5 text-sm text-muted-foreground">
           {count} engine{count === 1 ? "" : "s"}
         </span>
-        {sub && <span className="mt-2 line-clamp-2 hidden text-xs text-muted-foreground sm:block">{sub}</span>}
+        {sub && <span className="mt-2 line-clamp-2 hidden text-xs text-muted-foreground first-letter:uppercase sm:block">{sub}</span>}
         <span className="mt-auto pt-3 text-sm font-semibold text-marine-600 group-hover:underline">View engines →</span>
       </div>
     </Link>

@@ -144,7 +144,7 @@ export default async function EnquiryDetailPage({ params }: { params: Promise<{ 
               <dl className="space-y-2 text-sm">
                 <Row label="Email" value={<a className="underline" href={`mailto:${e.email}`}>{e.email}</a>} />
                 <Row label="Phone" value={e.phone} />
-                <Row label="Postcode" value={e.postcode} />
+                <Row label="ZIP code" value={e.postcode} />
                 <Row label="Prefers" value={e.preferredContact === "PHONE" ? "Phone" : "Email"} />
                 <Row label="Boat make" value={e.boatMake} />
                 <Row label="Boat length" value={e.boatLength} />

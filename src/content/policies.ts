@@ -1,4 +1,4 @@
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig, addressLines } from "@/lib/site-config";
 
 export type Policy = {
   slug: string;
@@ -10,6 +10,7 @@ export type Policy = {
 
 const b = siteConfig.business;
 const country = siteConfig.country;
+const address = addressLines().join(", ");
 
 /**
  * Plain-English policies. Items in [SQUARE BRACKETS] must be completed by the
@@ -21,18 +22,18 @@ export const POLICIES: Policy[] = [
     slug: "privacy",
     title: "Privacy policy",
     description: "What we collect when you send an enquiry, why, how long we keep it and your rights.",
-    updated: "2026-11-16",
+    updated: "2026-11-21",
     sections: [
       {
         heading: "Who we are",
         paragraphs: [
-          `${b.legalName} (${b.registrationLabel} ${b.registrationNumber}), ${b.addressLine1}, ${b.city} ${b.postcode}, ${country}. Contact us about privacy at ${b.email}.`,
+          `${b.legalName}, ${address}. Phone ${b.phone}. Contact us about privacy at ${b.email}.`,
         ],
       },
       {
         heading: "What we collect when you enquire",
         list: [
-          "Your name, email address and, if you give them, your phone number and postcode.",
+          "Your name, email address and, if you give them, your phone number and ZIP code.",
           "Details about your boat and current engine, and your message.",
           "The engines you asked about and the web page you sent the enquiry from.",
           "A one-way scrambled (hashed) version of your IP address and your browser type, used only to stop spam and abuse.",
@@ -69,7 +70,7 @@ export const POLICIES: Policy[] = [
       {
         heading: "Your rights",
         paragraphs: [
-          `You can ask for a copy of the information we hold about you, ask us to correct it, or ask us to delete it, subject to records we must keep by law. Email ${b.email}. If you are unhappy with how we handle your data you can complain to the privacy regulator in ${country}.`,
+          `You can ask for a copy of the information we hold about you, ask us to correct it, or ask us to delete it, subject to records we must keep by law. Email ${b.email}. If you live in a state with its own privacy law (for example California, Virginia or Colorado), you may have extra rights under that law, and we will honour them where they apply. You can also contact the Federal Trade Commission or your state Attorney General.`,
         ],
       },
     ],
@@ -78,7 +79,7 @@ export const POLICIES: Policy[] = [
     slug: "terms",
     title: "Terms of sale",
     description: "How enquiries, quotes and sales work, in plain English.",
-    updated: "2026-11-16",
+    updated: "2026-11-21",
     sections: [
       {
         heading: "How buying works",
@@ -102,13 +103,24 @@ export const POLICIES: Policy[] = [
       {
         heading: "Your consumer rights",
         paragraphs: [
-          `Nothing in these terms limits rights you have under consumer law in ${country}. [OWNER: insert a plain-English summary of the statutory rights for your country. Examples: in Australia, the consumer guarantees under the Australian Consumer Law; in the UK, the Consumer Rights Act 2015 and, for distance sales, the Consumer Contracts Regulations 2013 including the 14-day cancellation right; in the EU, the Consumer Rights Directive; in New Zealand, the Consumer Guarantees Act 1993.]`,
-          "Because quotes are accepted by email or phone, a sale may count as a distance sale. Where the law gives you a cancellation period for distance sales, we will tell you how it applies in your quote.",
+          "Nothing in these terms limits rights you have under United States federal law or the law of your state. We are based in Alabama, and Alabama law applies to our sales unless the law of your state gives you more protection. In plain English:",
+        ],
+        list: [
+          "Written warranties (Magnuson-Moss Warranty Act): if a new engine comes with a manufacturer's or our own written warranty, you can see its full terms before you buy. Ask us and we will send them, and they are summarised on each listing.",
+          "Implied warranties (Alabama Uniform Commercial Code): engines we sell must be fit for their ordinary purpose unless we clearly sell an engine \"as is\". Any engine sold as is will say so plainly in the listing and in your written quote. Where we give a written warranty, we do not exclude implied warranties.",
+          "Orders by phone, email or WhatsApp (FTC Mail, Internet, or Telephone Order Merchandise Rule): we only accept an order if we expect to ship within the time we tell you, or within 30 days if we do not state a time. If there is a delay we will tell you and you can cancel for a full refund of anything you have paid.",
+          "Honest dealing (Alabama Deceptive Trade Practices Act): we describe engines, prices and stock accurately. If you think we have not, contact us first. You can also contact the Alabama Attorney General's Consumer Interest Division.",
+        ],
+      },
+      {
+        heading: "Returns and cancellations",
+        paragraphs: [
+          "[OWNER: state your returns and cancellation policy, for example whether unused new engines can be returned within a set number of days, and who pays freight. Federal law does not give a general right to return goods bought remotely, so this is your own policy and must be stated clearly.]",
         ],
       },
       {
         heading: "Business details",
-        paragraphs: [`${b.legalName}, ${b.registrationLabel} ${b.registrationNumber}, ${b.addressLine1}, ${b.city} ${b.postcode}. Phone ${b.phone}. Email ${b.email}.`],
+        paragraphs: [`${b.legalName}, ${address}. Phone ${b.phone}. WhatsApp ${b.phone}. Email ${b.email}.`],
       },
     ],
   },
@@ -116,7 +128,7 @@ export const POLICIES: Policy[] = [
     slug: "warranty",
     title: "Warranty information",
     description: "Who honours the warranty on each engine and for how long.",
-    updated: "2026-11-16",
+    updated: "2026-11-21",
     sections: [
       {
         heading: "Warranty is stated on every listing",
@@ -141,7 +153,7 @@ export const POLICIES: Policy[] = [
       {
         heading: "Your rights under consumer law",
         paragraphs: [
-          `Any warranty we or a manufacturer give is in addition to your rights under consumer law in ${country}, not instead of them.`,
+          `Any warranty we or a manufacturer give is in addition to your rights under United States and Alabama law, not instead of them. Under the Magnuson-Moss Warranty Act you can read the full written warranty terms before you buy. Ask us for a copy.`,
         ],
       },
       {
@@ -154,16 +166,16 @@ export const POLICIES: Policy[] = [
     slug: "delivery",
     title: "Delivery and collection",
     description: "How engines are delivered or collected, and how costs are quoted.",
-    updated: "2026-11-16",
+    updated: "2026-11-21",
     sections: [
       {
         heading: "Collection",
-        paragraphs: [`You are welcome to collect from ${b.addressLine1}, ${b.city} during opening hours by arrangement.`],
+        paragraphs: [`You are welcome to collect from us in ${b.city}, ${b.region} by arrangement. We confirm the collection address when your order is confirmed.`],
       },
       {
         heading: "Delivery",
         paragraphs: [
-          "Delivery is quoted to your postcode in your written quote before you commit. [OWNER: carriers you use, areas you deliver to, typical timeframes, and how larger engines are crated.]",
+          "Delivery is quoted to your ZIP code in your written quote before you commit. [OWNER: carriers you use, areas you deliver to, typical timeframes, and how larger engines are crated.]",
         ],
       },
       {

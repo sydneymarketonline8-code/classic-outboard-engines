@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ChevronDown, Phone } from "lucide-react";
+import { ChevronDown, MessageCircle, Phone } from "lucide-react";
 import { getBrands } from "@/lib/products";
 import { HP_BANDS } from "@/lib/hp-bands";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig, whatsappUrl } from "@/lib/site-config";
 import { Logo } from "./logo";
 import { HeaderSearch, EnquiryListLink, MobileMenu } from "./header-client";
 
@@ -14,10 +14,15 @@ export async function Header() {
     <header className="sticky top-0 z-30 border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="hidden bg-navy text-xs text-white/85 md:block">
         <div className="container-site flex h-8 items-center justify-between">
-          <p>Every sale starts with an enquiry and a written quote. No online payment.</p>
-          <a href={b.phoneHref} className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-marine">
-            <Phone className="size-3.5" /> {b.phone}
-          </a>
+          <p>Florence, Alabama · Every sale starts with an enquiry and a written quote.</p>
+          <div className="flex items-center gap-5">
+            <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-marine">
+              <MessageCircle className="size-3.5" /> WhatsApp
+            </a>
+            <a href={b.phoneHref} className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-marine">
+              <Phone className="size-3.5" /> {b.phone}
+            </a>
+          </div>
         </div>
       </div>
       <div className="container-site flex h-16 items-center gap-4">
@@ -59,7 +64,7 @@ export async function Header() {
               {HP_BANDS.map((band) => (
                 <Link key={band.slug} href={`/outboards/${band.slug}`} className="block rounded-md px-3 py-2 text-sm hover:bg-grey-50">
                   <span className="font-semibold">{band.label}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{band.useCases}</span>
+                  <span className="block truncate text-xs text-muted-foreground first-letter:uppercase">{band.useCases}</span>
                 </Link>
               ))}
             </div>

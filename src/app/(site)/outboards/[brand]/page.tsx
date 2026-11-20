@@ -56,7 +56,7 @@ async function resolve(slug: string): Promise<Landing | null> {
       hp,
       title: `${formatHp(hp)} outboard motors`,
       intro: `Every ${formatHp(hp)} outboard we currently list, across all brands and conditions. ${
-        parent ? `${formatHp(hp)} sits in the ${parent.label} class. ${parent.useCases}` : ""
+        parent ? `${formatHp(hp)} sits in the ${parent.label} class, which suits ${parent.useCases}.` : ""
       } Compare weight, shaft length and start type below, then enquire for a written quote.`,
       faqs: [
         {

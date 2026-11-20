@@ -177,7 +177,7 @@ export default async function ProductPage({ params }: Props) {
               <div>
                 <dt className="font-semibold">Delivery or collection</dt>
                 <dd className="mt-1 text-muted-foreground">
-                  Quoted to your postcode.{" "}
+                  Quoted to your ZIP code.{" "}
                   <Link href="/policies/delivery" className="underline">
                     Delivery information
                   </Link>

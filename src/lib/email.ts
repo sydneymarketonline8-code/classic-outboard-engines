@@ -69,7 +69,7 @@ export async function sendOwnerNotification(data: EnquiryEmailData): Promise<voi
         ${row("Name", data.name)}
         ${row("Email", data.email)}
         ${row("Phone", data.phone)}
-        ${row("Postcode", data.postcode)}
+        ${row("ZIP code", data.postcode)}
         ${row("Preferred contact", data.preferredContact === "PHONE" ? "Phone" : "Email")}
         ${row("Boat make", data.boatMake)}
         ${row("Boat length", data.boatLength)}

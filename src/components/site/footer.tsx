@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { siteConfig } from "@/lib/site-config";
+import { MessageCircle, Phone, Mail, MapPin } from "lucide-react";
+import { siteConfig, addressLines, whatsappUrl } from "@/lib/site-config";
 import { HP_BANDS } from "@/lib/hp-bands";
 import { Logo } from "./logo";
 
@@ -54,21 +55,31 @@ export function Footer() {
         </div>
         <div>
           <h2 className="mb-3 text-sm font-semibold text-white">Contact</h2>
-          <address className="space-y-1 text-sm not-italic leading-relaxed">
+          <address className="space-y-2.5 text-sm not-italic leading-relaxed">
             <p className="font-semibold text-white">{b.legalName}</p>
-            <p>{b.addressLine1}</p>
-            {b.addressLine2 && <p>{b.addressLine2}</p>}
-            <p>
-              {b.city} {b.region} {b.postcode}
+            <p className="flex gap-2">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-marine" />
+              <span>
+                {addressLines().map((l) => (
+                  <span key={l} className="block">
+                    {l}
+                  </span>
+                ))}
+              </span>
             </p>
-            <p className="pt-2">
-              <a href={b.phoneHref} className="hover:text-white">
-                {b.phone}
+            <p>
+              <a href={b.phoneHref} className="inline-flex items-center gap-2 hover:text-white">
+                <Phone className="size-4 text-marine" /> {b.phone}
               </a>
             </p>
             <p>
-              <a href={`mailto:${b.email}`} className="hover:text-white">
-                {b.email}
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-white">
+                <MessageCircle className="size-4 text-marine" /> WhatsApp us
+              </a>
+            </p>
+            <p>
+              <a href={`mailto:${b.email}`} className="inline-flex items-center gap-2 break-all hover:text-white">
+                <Mail className="size-4 shrink-0 text-marine" /> {b.email}
               </a>
             </p>
           </address>

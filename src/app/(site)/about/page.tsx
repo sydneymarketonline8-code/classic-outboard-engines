@@ -36,7 +36,7 @@ export default function AboutPage() {
           </p>
           <h2>Our premises</h2>
           <p>
-            <strong>[PREMISES]</strong> Describe the workshop or showroom at {b.addressLine1}, {b.city}, and add real photos.
+            <strong>[PREMISES]</strong> Describe the workshop or showroom in {b.city}, {b.region}, and add real photos.
           </p>
         </div>
         <div className="mt-8 grid gap-4 sm:grid-cols-3" aria-label="Photo placeholders">
@@ -49,7 +49,7 @@ export default function AboutPage() {
         <div className="mt-10 rounded-2xl bg-navy p-6 text-white sm:p-8">
           <h2 className="text-xl font-bold">Come and see us, or send an enquiry</h2>
           <p className="mt-1 text-white/80">
-            {b.addressLine1}, {b.city} · {b.phone}
+            {b.city}, {b.region} · {b.phone} · {b.email}
           </p>
           <Link href="/contact" className="btn-enquire mt-4">
             Contact us

@@ -105,7 +105,7 @@ export function EnquiryForm({ engines = [], mode = engines.length ? "engine" : "
         <F label="Phone" name="phone" error={err("phone")} required={preferred === "PHONE"}>
           <Input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" aria-invalid={!!err("phone")} />
         </F>
-        <F label="Postcode" name="postcode" error={err("postcode")} hint="Helps us quote delivery">
+        <F label="ZIP code" name="postcode" error={err("postcode")} hint="Helps us quote delivery">
           <Input id="postcode" name="postcode" autoComplete="postal-code" />
         </F>
       </div>

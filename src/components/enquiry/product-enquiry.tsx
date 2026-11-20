@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ListPlus, Check, MessageSquare } from "lucide-react";
+import { ListPlus, Check, MessageSquare, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useEnquiryList, type ListItem } from "@/lib/enquiry-list";
 import { EnquiryForm, type EnquiryEngine } from "./enquiry-form";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig, whatsappUrl, absoluteUrl } from "@/lib/site-config";
 
 /**
  * Main "Enquire about this engine" CTA, the mobile sticky bar and the enquiry sheet
@@ -45,6 +45,14 @@ export function ProductEnquiry({ engine, listItem, priceLabel }: { engine: Enqui
           {inList ? <Check className="size-4" /> : <ListPlus className="size-4" />}
           {inList ? "In your enquiry list" : "Add to enquiry list"}
         </button>
+        <a
+          href={whatsappUrl(`Hi, I'm interested in the ${engine.brand} ${engine.title} (${absoluteUrl(listItem.path)}). Is it available?`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold text-navy hover:underline"
+        >
+          <MessageCircle className="size-4 text-[#25D366]" /> Ask about it on WhatsApp
+        </a>
         <p className="text-center text-xs text-muted-foreground">Free, no-obligation written quote. No payment online.</p>
       </div>
 

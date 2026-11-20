@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { siteConfig } from "@/lib/site-config";
+import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { siteConfig, addressLines, whatsappUrl } from "@/lib/site-config";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { EnquiryForm } from "@/components/enquiry/enquiry-form";
 
@@ -34,12 +34,11 @@ export default function ContactPage() {
                 <div>
                   <dt className="sr-only">Address</dt>
                   <dd>
-                    {b.addressLine1}
-                    {b.addressLine2 && <>, {b.addressLine2}</>}
-                    <br />
-                    {b.city} {b.region} {b.postcode}
-                    <br />
-                    {siteConfig.country}
+                    {addressLines().map((l) => (
+                      <span key={l} className="block">
+                        {l}
+                      </span>
+                    ))}
                   </dd>
                 </div>
               </div>
@@ -55,11 +54,22 @@ export default function ContactPage() {
                 </div>
               </div>
               <div className="flex gap-3">
+                <MessageCircle className="size-5 shrink-0 text-marine" />
+                <div>
+                  <dt className="sr-only">WhatsApp</dt>
+                  <dd>
+                    <a href={whatsappUrl("Hi, I have a question about an outboard engine.")} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">
+                      WhatsApp {b.phone}
+                    </a>
+                  </dd>
+                </div>
+              </div>
+              <div className="flex gap-3">
                 <Mail className="size-5 shrink-0 text-marine" />
                 <div>
                   <dt className="sr-only">Email</dt>
                   <dd>
-                    <a href={`mailto:${b.email}`} className="font-semibold hover:underline">
+                    <a href={`mailto:${b.email}`} className="break-all font-semibold hover:underline">
                       {b.email}
                     </a>
                   </dd>
@@ -90,7 +100,7 @@ export default function ContactPage() {
           </div>
           {b.mapsUrl && (
             <a href={b.mapsUrl} target="_blank" rel="noopener noreferrer" className="block rounded-xl border bg-white p-4 text-sm font-semibold underline">
-              Open in Google Maps
+              Florence, Alabama on Google Maps
             </a>
           )}
         </aside>
