@@ -22,7 +22,7 @@ export function HpSelector({ bands, conditions }: { bands: Option[]; conditions:
       className="rounded-2xl bg-white p-4 text-navy shadow-2xl sm:p-5"
     >
       <p className="mb-3 text-sm font-bold">Shop by horsepower</p>
-      <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+      <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="sr-only">Horsepower range</span>
           <select value={band} onChange={(e) => setBand(e.target.value)} className="h-12 w-full rounded-md border bg-white px-3 text-base font-semibold">
@@ -47,7 +47,7 @@ export function HpSelector({ bands, conditions }: { bands: Option[]; conditions:
               ))}
           </select>
         </label>
-        <button type="submit" className="btn-enquire h-12 px-6 text-base">
+        <button type="submit" className="btn-enquire h-12 px-6 text-base sm:col-span-2">
           Show engines <ArrowRight className="size-4" />
         </button>
       </div>
