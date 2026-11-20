@@ -8,6 +8,7 @@ import { siteConfig } from "@/lib/site-config";
 import { ProductCard } from "@/components/catalogue/product-card";
 import { EnginePlaceholder } from "@/components/catalogue/engine-placeholder";
 import { HpSelector } from "@/components/site/hp-selector";
+import heroImage from "@/assets/hero-classic-outboards.jpg";
 
 // ISR: rebuilt hourly and whenever the owner saves an engine.
 export const revalidate = 3600;
@@ -43,12 +44,12 @@ export default async function HomePage() {
           style={{ backgroundImage: "repeating-linear-gradient(135deg, #fff 0 1px, transparent 1px 28px)" }}
         />
         <div aria-hidden="true" className="absolute -right-40 -top-40 size-[520px] rounded-full bg-marine/20 blur-3xl" />
-        <div className="container-site relative grid gap-10 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:py-24">
-          <div>
+        <div className="container-site relative grid gap-8 py-12 sm:py-16 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12 lg:py-20">
+          <div className="lg:row-span-2">
             <p className="mb-4 inline-flex rounded-full border border-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-marine">
               New · Used · Reconditioned · Classic
             </p>
-            <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl">
+            <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl xl:text-6xl">
               The right outboard,
               <br />
               quoted honestly.
@@ -65,11 +66,30 @@ export default async function HomePage() {
                 Ask us what you need
               </Link>
             </div>
+            <div className="mt-8 hidden lg:block">
+              <HpSelector
+                bands={bands.map((b) => ({ value: b.slug, label: b.label, count: b.count }))}
+                conditions={Object.entries(CONDITION_LABELS).map(([value, label]) => ({ value, label, count: c?.condition[value] ?? 0 }))}
+              />
+            </div>
           </div>
-          <HpSelector
-            bands={bands.map((b) => ({ value: b.slug, label: b.label, count: b.count }))}
-            conditions={Object.entries(CONDITION_LABELS).map(([value, label]) => ({ value, label, count: c?.condition[value] ?? 0 }))}
-          />
+          <figure className="relative lg:row-span-2">
+            <div aria-hidden="true" className="absolute -inset-3 rounded-[1.75rem] bg-gradient-to-br from-marine/40 via-transparent to-white/10 blur-2xl" />
+            <Image
+              src={heroImage}
+              alt="Classic outboard motors: a red and chrome vintage outboard on a wooden boat at sunset, a restored blue and cream outboard in a workshop, and a classic runabout underway on a lake"
+              priority
+              placeholder="blur"
+              sizes="(min-width:1280px) 660px, (min-width:1024px) 52vw, 100vw"
+              className="relative h-auto w-full rounded-2xl shadow-2xl ring-1 ring-white/15"
+            />
+          </figure>
+          <div className="lg:hidden">
+            <HpSelector
+              bands={bands.map((b) => ({ value: b.slug, label: b.label, count: b.count }))}
+              conditions={Object.entries(CONDITION_LABELS).map(([value, label]) => ({ value, label, count: c?.condition[value] ?? 0 }))}
+            />
+          </div>
         </div>
       </section>
 
