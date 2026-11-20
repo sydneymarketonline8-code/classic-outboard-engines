@@ -2,7 +2,7 @@
 
 Enquiry-only catalogue site for an outboard motor retailer. There is no cart and no checkout: customers browse engines and send an enquiry, and the owner replies with a written quote.
 
-**Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui · Prisma 6 · PostgreSQL on Railway · Auth.js · Resend · Cloudflare Turnstile · Cloudinary · Vercel.
+**Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui · Prisma 6 · PostgreSQL on Railway · Auth.js · Resend · Cloudflare Turnstile · Vercel Blob (or Cloudinary) · Vercel.
 
 ---
 
@@ -37,7 +37,8 @@ npm run admin:create -- owner@yourdomain.com "Owner Name" "a-long-strong-passwor
 | `EMAIL_FROM` | prod | Verified Resend sender, e.g. `Classic Outboard Engines <enquiries@example.com>` |
 | `ENQUIRY_NOTIFY_EMAIL` | prod | Where new-enquiry notifications go |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | prod | Without them the Turnstile check is skipped (honeypot and rate limit still apply). |
-| `CLOUDINARY_URL` | for photos | `cloudinary://key:secret@cloud_name` |
+| `BLOB_READ_WRITE_TOKEN` | for photos | Vercel Blob store `classic-outboard-engines-images`. Set automatically on Vercel; `vercel env pull` copies it locally. |
+| `CLOUDINARY_URL` | optional | Used for photos only when no Blob token is set. `cloudinary://key:secret@cloud_name` |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | for photos | Restricts image URLs to your own account |
 | `NEXT_PUBLIC_GA_ID` | optional | GA4 ID. Sends `generate_lead` on every enquiry. |
 
@@ -63,6 +64,8 @@ Trust rules built into the code:
 **One at a time:** Admin → Engines → Add engine. Fill the spec fields, upload your own photos (first photo is the main image), tick *Published*.
 
 **From your stock list:** Admin → CSV import. Download the template, paste your stock in, upload. Rows are matched on slug, so re-importing updates existing engines. Unknown brands are created automatically, never as authorised dealers. Photos are added afterwards per engine.
+
+**Photos and the media library:** Admin → Media stores every image on the site. Paste up to 500 image links to save copies in bulk, or upload files. On an engine, Photos offers *Upload photos*, *Add from links* and *Media library*. In a CSV, put links in an `images` column separated by `|`, spaces or new lines. Each linked image is downloaded once and re-hosted in the Blob store (never hotlinked), and the same link is never downloaded twice. Only use photos you own or have permission to use. Removing a photo from an engine keeps it in the library. Deleting it in Media also removes it from every engine.
 
 **Sample engines:** the seed adds four clearly labelled sample engines for layout only. They show a "Sample" badge, are `noindex`, and are excluded from the sitemap and JSON-LD. Delete them from Admin → Engines once real stock is in.
 

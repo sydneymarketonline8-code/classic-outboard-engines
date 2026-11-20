@@ -36,7 +36,11 @@ export default function ImportPage() {
           </li>
           <li>Common headings are understood too, e.g. Make, Model, SKU, HP, Shaft, Price, Stock.</li>
           <li>Prices such as &quot;$1,234&quot; are fine. Leave price blank, or write POA, to show &quot;Enquire for price&quot;.</li>
-          <li>Photos are added afterwards on each engine&apos;s page.</li>
+          <li>
+            Photos: put image links in an <code>images</code> column, separated by <code>|</code>, spaces or new lines. Each photo is copied
+            into your <Link href="/admin/media" className="underline">media library</Link>, so nothing is hotlinked. Re-importing does not
+            download the same photo twice.
+          </li>
         </ul>
         <Button asChild variant="outline" size="sm">
           <a href="/admin/products/import/template" download>

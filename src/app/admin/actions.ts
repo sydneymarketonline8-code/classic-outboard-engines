@@ -9,7 +9,9 @@ import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/format";
 import { brandInputSchema, productInputSchema } from "@/lib/validation";
 import { ENQUIRY_STATUS_VALUES } from "@/lib/labels";
-import { deleteImage, isAllowedImageUrl, signUpload } from "@/lib/cloudinary";
+import { isAllowedImageUrl, signUpload } from "@/lib/cloudinary";
+import { storageMode } from "@/lib/image-storage";
+import { extractLinks } from "@/lib/csv";
 import { csvRowToProductInput } from "@/lib/csv";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
@@ -54,13 +56,27 @@ async function revalidateProductPages(brandSlug?: string, productSlug?: string) 
 
 /* ---------------- Products ---------------- */
 
-type ImageInput = { url: string; publicId?: string | null; alt?: string | null; width?: number | null; height?: number | null };
+type ImageInput = { url: string; publicId: string | null; sourceUrl: string | null; alt: string | null; width: number | null; height: number | null };
+
+const str = (v: unknown, max = 500) => (typeof v === "string" && v ? v.slice(0, max) : null);
+const int = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v) : null);
 
 function parseImages(raw: FormDataEntryValue | null): ImageInput[] {
   if (!raw || typeof raw !== "string") return [];
   try {
-    const arr = JSON.parse(raw) as ImageInput[];
-    return arr.filter((i) => i && typeof i.url === "string" && isAllowedImageUrl(i.url)).slice(0, 30);
+    const arr = JSON.parse(raw) as Record<string, unknown>[];
+    if (!Array.isArray(arr)) return [];
+    return arr
+      .filter((i) => i && typeof i.url === "string" && isAllowedImageUrl(i.url))
+      .slice(0, 30)
+      .map((i) => ({
+        url: i.url as string,
+        publicId: str(i.publicId),
+        sourceUrl: str(i.sourceUrl, 2000),
+        alt: str(i.alt, 200),
+        width: int(i.width),
+        height: int(i.height),
+      }));
   } catch {
     return [];
   }
@@ -134,8 +150,6 @@ export async function saveProductAction(_prev: FormState, formData: FormData): P
   if (id) {
     const before = await prisma.product.findUnique({ where: { id }, include: { images: true } });
     if (!before) return { message: "Product not found." };
-    const keepUrls = new Set(images.map((i) => i.url));
-    const removed = before.images.filter((i) => !keepUrls.has(i.url));
     saved = await prisma.$transaction(async (tx) => {
       await tx.productImage.deleteMany({ where: { productId: id } });
       return tx.product.update({
@@ -149,7 +163,7 @@ export async function saveProductAction(_prev: FormState, formData: FormData): P
         include: { brand: true },
       });
     });
-    await Promise.all(removed.filter((r) => r.publicId).map((r) => deleteImage(r.publicId!)));
+    // Photos removed from an engine stay in the media library; delete them there if no longer needed.
   } else {
     saved = await prisma.product.create({
       data: { ...data, images: { create: images.map((img, i) => ({ ...img, sortOrder: i })) } },
@@ -175,19 +189,24 @@ export async function deleteProductAction(id: string) {
   const p = await prisma.product.findUnique({ where: { id }, include: { images: true, brand: true } });
   if (!p) return;
   await prisma.product.delete({ where: { id } });
-  await Promise.all(p.images.filter((i) => i.publicId).map((i) => deleteImage(i.publicId!)));
   await revalidateProductPages(p.brand.slug, p.slug);
   revalidatePath("/admin/products");
   redirect("/admin/products?deleted=1");
 }
 
-export async function getUploadSignatureAction() {
+/** Tells the browser how to upload photos: straight to Vercel Blob, or signed Cloudinary upload. */
+export async function getUploadConfigAction() {
   await requireAdmin();
-  try {
-    return { ok: true as const, ...signUpload() };
-  } catch (err) {
-    return { ok: false as const, message: (err as Error).message };
+  const mode = storageMode();
+  if (mode === "blob") return { ok: true as const, mode: "blob" as const };
+  if (mode === "cloudinary") {
+    try {
+      return { ok: true as const, mode: "cloudinary" as const, ...signUpload() };
+    } catch (err) {
+      return { ok: false as const, message: (err as Error).message };
+    }
   }
+  return { ok: false as const, message: "Image storage is not set up. Add BLOB_READ_WRITE_TOKEN or CLOUDINARY_URL to the environment." };
 }
 
 /* ---------------- CSV import ---------------- */
@@ -198,6 +217,8 @@ export type ImportBatchResult = {
   created: number;
   updated: number;
   rowErrors: { row: number; error: string }[];
+  /** Photo links found in the images column, attached after the rows are saved. */
+  imageJobs: { row: number; productId: string; links: string[] }[];
 };
 
 const MAX_BATCH = 50;
@@ -216,7 +237,8 @@ export async function importRowsAction(
   const rowErrors: { row: number; error: string }[] = [];
 
   // Validate every row first, then look up existing slugs in one query.
-  const ready: { row: number; slug: string; payload: Prisma.ProductUncheckedCreateInput }[] = [];
+  const ready: { row: number; slug: string; links: string[]; payload: Prisma.ProductUncheckedCreateInput }[] = [];
+  const imageJobs: { row: number; productId: string; links: string[] }[] = [];
   for (const { row, data } of batch) {
     const record = Object.fromEntries(Object.entries(data ?? {}).map(([k, v]) => [k, String(v ?? "").slice(0, 20000)]));
     const brandName = (record.brand || "").trim();
@@ -252,6 +274,7 @@ export async function importRowsAction(
     const d = parsed.data;
     ready.push({
       row,
+      links: extractLinks(record.images),
       slug: d.slug || slugify(`${brand.name} ${d.modelCode}${d.year ? ` ${d.year}` : ""}`),
       payload: {
         slug: "",
@@ -296,20 +319,23 @@ export async function importRowsAction(
       const id = idBySlug.get(r.slug);
       const { slug: _ignored, ...data } = r.payload;
       void _ignored;
+      let productId = id;
       if (id) {
         await prisma.product.update({ where: { id }, data });
         updated++;
       } else {
         const p = await prisma.product.create({ data: { ...data, slug: r.slug } });
         idBySlug.set(r.slug, p.id); // a later duplicate row in the same file updates instead of failing
+        productId = p.id;
         created++;
       }
+      if (productId && r.links.length) imageJobs.push({ row: r.row, productId, links: r.links });
     } catch (err) {
       rowErrors.push({ row: r.row, error: (err as Error).message.split("\n").pop()!.slice(0, 160) });
     }
   }
 
-  return { created, updated, rowErrors };
+  return { created, updated, rowErrors, imageJobs };
 }
 
 /** Called once after all batches so public pages and the sitemap show the new stock. */

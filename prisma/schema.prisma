@@ -144,6 +144,8 @@ model ProductImage {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   url       String
   publicId  String?
+  /// Original link the photo was copied from (CSV import or "add from URL"). Used to skip re-downloads.
+  sourceUrl String?
   alt       String?
   width     Int?
   height    Int?
@@ -206,4 +208,22 @@ model RateLimit {
   key         String   @id
   count       Int      @default(0)
   windowStart DateTime @default(now())
+}
+
+/// Media library: images stored in our own storage (Vercel Blob or Cloudinary).
+model MediaAsset {
+  id          String   @id @default(cuid())
+  url         String   @unique
+  /// Blob pathname or Cloudinary public_id, used to delete the stored file
+  storageKey  String?
+  /// Link the image was copied from, if it was saved from a URL
+  sourceUrl   String?  @unique
+  alt         String?
+  width       Int?
+  height      Int?
+  bytes       Int?
+  contentType String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
 }

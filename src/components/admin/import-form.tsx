@@ -3,17 +3,27 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, FileUp, Loader2 } from "lucide-react";
-import { finishImportAction, importRowsAction } from "@/app/admin/actions";
-import { csvToRecords, parseCsv } from "@/lib/csv";
+import { finishImportAction, importRowsAction, type ImportBatchResult } from "@/app/admin/actions";
+import { attachLinksToProductAction } from "@/app/admin/media-actions";
+import { csvToRecords, extractLinks, parseCsv } from "@/lib/csv";
 import { Button } from "@/components/ui/button";
 
 type Rec = { row: number; data: Record<string, string> };
 
 type State =
   | { phase: "idle" }
-  | { phase: "ready"; fileName: string; records: Rec[]; columns: string[]; ignored: string[]; missing: string[] }
-  | { phase: "importing"; done: number; total: number }
-  | { phase: "done"; created: number; updated: number; total: number; rowErrors: { row: number; error: string }[]; stopped?: string };
+  | { phase: "ready"; fileName: string; records: Rec[]; columns: string[]; ignored: string[]; missing: string[]; photoLinks: number }
+  | { phase: "importing"; done: number; total: number; label: string }
+  | {
+      phase: "done";
+      created: number;
+      updated: number;
+      total: number;
+      photosAdded: number;
+      photosSkipped: number;
+      rowErrors: { row: number; error: string }[];
+      stopped?: string;
+    };
 
 const BATCH = 25;
 const MAX_ROWS = 5000;
@@ -45,7 +55,8 @@ export function ImportForm() {
       const columns = header.filter((h): h is string => !!h);
       const ignored = rows[0].filter((_, i) => !header[i]).map((h) => h.trim()).filter(Boolean);
       const missing = REQUIRED.filter((r) => !columns.includes(r));
-      setState({ phase: "ready", fileName: file.name, records, columns, ignored, missing });
+      const photoLinks = records.reduce((n, r) => n + extractLinks(r.data.images).length, 0);
+      setState({ phase: "ready", fileName: file.name, records, columns, ignored, missing, photoLinks });
     } catch (e) {
       setError((e as Error).message || "Could not read that file.");
     }
@@ -58,7 +69,8 @@ export function ImportForm() {
     let updated = 0;
     const rowErrors: { row: number; error: string }[] = [];
     let stopped: string | undefined;
-    setState({ phase: "importing", done: 0, total: records.length });
+    const imageJobs: ImportBatchResult["imageJobs"] = [];
+    setState({ phase: "importing", done: 0, total: records.length, label: "Saving engines" });
 
     for (let i = 0; i < records.length; i += BATCH) {
       const batch = records.slice(i, i + BATCH);
@@ -74,7 +86,32 @@ export function ImportForm() {
       created += res.created;
       updated += res.updated;
       rowErrors.push(...res.rowErrors);
-      setState({ phase: "importing", done: Math.min(i + BATCH, records.length), total: records.length });
+      imageJobs.push(...(res.imageJobs ?? []));
+      setState({ phase: "importing", done: Math.min(i + BATCH, records.length), total: records.length, label: "Saving engines" });
+    }
+
+    // Photos: each link is copied into the media library and added to its engine. 3 engines at a time.
+    let photosAdded = 0;
+    let photosSkipped = 0;
+    if (!stopped && imageJobs.length) {
+      let next = 0;
+      let done = 0;
+      setState({ phase: "importing", done: 0, total: imageJobs.length, label: "Copying photos for engines" });
+      const worker = async () => {
+        while (next < imageJobs.length) {
+          const job = imageJobs[next++];
+          try {
+            const r = await attachLinksToProductAction(job.productId, job.links);
+            photosAdded += r.added;
+            photosSkipped += r.skipped;
+            r.errors.forEach((e) => rowErrors.push({ row: job.row, error: `photo ${e.link}: ${e.error}` }));
+          } catch (e) {
+            rowErrors.push({ row: job.row, error: `photos: ${(e as Error).message || "the server did not respond"}` });
+          }
+          setState({ phase: "importing", done: ++done, total: imageJobs.length, label: "Copying photos for engines" });
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
     }
 
     try {
@@ -82,7 +119,7 @@ export function ImportForm() {
     } catch {
       // Pages still refresh within the hour.
     }
-    setState({ phase: "done", created, updated, total: records.length, rowErrors: rowErrors.sort((a, b) => a.row - b.row), stopped });
+    setState({ phase: "done", created, updated, total: records.length, photosAdded, photosSkipped, rowErrors: rowErrors.sort((a, b) => a.row - b.row), stopped });
     if (inputRef.current) inputRef.current.value = "";
   }
 
@@ -111,6 +148,11 @@ export function ImportForm() {
             </p>
             <p className="text-muted-foreground">Columns recognised: {state.columns.join(", ") || "none"}</p>
             {state.ignored.length > 0 && <p className="text-muted-foreground">Ignored columns: {state.ignored.join(", ")}</p>}
+            {state.photoLinks > 0 && (
+              <p className="text-muted-foreground">
+                {state.photoLinks} photo link{state.photoLinks === 1 ? "" : "s"} found. Each photo is copied into your media library and added to its engine. Only use photos you own or have permission to use.
+              </p>
+            )}
             {state.missing.length > 0 && (
               <p className="rounded-md border border-marine/40 bg-marine-100 p-3">
                 Missing required columns: <strong>{state.missing.join(", ")}</strong>. Rows without these will be skipped and listed after the import. The CSV template above shows the expected headings.
@@ -129,7 +171,7 @@ export function ImportForm() {
         {state.phase === "importing" && (
           <div className="space-y-2 text-sm" aria-live="polite">
             <p className="flex items-center gap-2 font-semibold">
-              <Loader2 className="size-4 animate-spin" /> Importing {state.done} of {state.total}… keep this page open.
+              <Loader2 className="size-4 animate-spin" /> {state.label}: {state.done} of {state.total}… keep this page open.
             </p>
             <div className="h-2 rounded-full bg-grey-100">
               <div className="h-2 rounded-full bg-marine transition-all" style={{ width: `${(state.done / state.total) * 100}%` }} />
@@ -143,7 +185,9 @@ export function ImportForm() {
           <p className="flex items-center gap-2 font-semibold">
             <CheckCircle2 className="size-4 text-emerald-600" />
             {state.created} new engine{state.created === 1 ? "" : "s"} added, {state.updated} updated
-            {state.rowErrors.length > 0 && `, ${state.rowErrors.length} row${state.rowErrors.length === 1 ? "" : "s"} skipped`}.
+            {(state.photosAdded > 0 || state.photosSkipped > 0) && `, ${state.photosAdded} photo${state.photosAdded === 1 ? "" : "s"} added`}
+            {state.photosSkipped > 0 && ` (${state.photosSkipped} already on the engine)`}
+            {state.rowErrors.length > 0 && `, ${state.rowErrors.length} problem${state.rowErrors.length === 1 ? "" : "s"} listed below`}.
           </p>
           {state.stopped && <p className="text-red-800">{state.stopped}</p>}
           {state.rowErrors.length > 0 && (

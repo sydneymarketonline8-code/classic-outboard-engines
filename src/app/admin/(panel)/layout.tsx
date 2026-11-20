@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { LayoutDashboard, Inbox, Package, Tags, Upload, ExternalLink, LogOut } from "lucide-react";
+import { LayoutDashboard, Inbox, Package, Tags, Upload, ExternalLink, LogOut, Images } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { logoutAction } from "../actions";
@@ -18,6 +18,7 @@ const NAV = [
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox, badge: true },
   { href: "/admin/products", label: "Engines", icon: Package },
   { href: "/admin/products/import", label: "CSV import", icon: Upload },
+  { href: "/admin/media", label: "Media", icon: Images },
   { href: "/admin/brands", label: "Brands", icon: Tags },
 ];
 

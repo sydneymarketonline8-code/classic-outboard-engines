@@ -31,6 +31,7 @@ export async function GET() {
     "",
     "",
     "",
+    "https://example.com/photo-1.jpg | https://example.com/photo-2.jpg",
   ];
   return new Response("﻿" + toCsv([CSV_TEMPLATE_HEADER, example]), {
     headers: {

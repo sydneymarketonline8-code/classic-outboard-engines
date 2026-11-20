@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BadgeCheck, ShieldCheck, Package, Truck } from "lucide-react";
-import { prisma } from "@/lib/prisma";
 import { getProductBySlug, getRelatedProducts, productPath } from "@/lib/products";
 import {
   CONDITION_LABELS,
@@ -28,17 +27,10 @@ export const dynamicParams = true;
 
 type Props = { params: Promise<{ brand: string; slug: string }> };
 
-export async function generateStaticParams() {
-  try {
-    const items = await prisma.product.findMany({
-      where: { published: true },
-      select: { slug: true, brand: { select: { slug: true } } },
-      take: 500,
-    });
-    return items.map((p) => ({ brand: p.brand.slug, slug: p.slug }));
-  } catch {
-    return [];
-  }
+// Product pages render on first visit and are then cached (ISR). Pre-rendering
+// hundreds of engines at build time would exhaust the database connection pool.
+export function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

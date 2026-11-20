@@ -86,6 +86,7 @@ export const CSV_TEMPLATE_HEADER = [
   "seoTitle",
   "seoDescription",
   "slug",
+  "images",
 ];
 
 const norm = (v: string) => v.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -117,7 +118,8 @@ const HEADER_ALIASES: Record<string, string[]> = {
   inTheBox: ["inthebox", "includes", "included", "whatsinthebox"],
   seoTitle: ["seotitle", "metatitle"],
   seoDescription: ["seodescription", "metadescription"],
-  slug: ["slug", "url", "handle"],
+  slug: ["slug", "handle"],
+  images: ["images", "image", "imageurl", "imageurls", "imagelinks", "photos", "photo", "photourls", "pictures", "imagesrc"],
 };
 
 const ALIAS_LOOKUP = new Map<string, string>(
@@ -201,4 +203,11 @@ export function csvRowToProductInput(r: Record<string, string>, brandId: string,
     slug: r.slug,
     published: publish ? "true" : "false",
   };
+}
+
+/** Pulls every http(s) link out of a CSV cell. Links may be separated by spaces, new lines, | or ; or commas. */
+export function extractLinks(cell: string | undefined | null): string[] {
+  if (!cell) return [];
+  const found = cell.split(/[\s|;]+|,(?=\s*https?:\/\/)/).map((s) => s.trim()).filter((s) => /^https?:\/\//i.test(s));
+  return [...new Set(found)].slice(0, 20);
 }
