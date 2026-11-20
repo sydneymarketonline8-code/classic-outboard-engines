@@ -3,20 +3,21 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { HP_BANDS } from "@/lib/hp-bands";
-import { CONDITION_LABELS } from "@/lib/labels";
 
-/** Hero "Shop by horsepower" quick selector. */
-export function HpSelector() {
+type Option = { value: string; label: string; count: number };
+
+/** Hero "Shop by horsepower" quick selector. Only offers ranges and conditions that have stock. */
+export function HpSelector({ bands, conditions }: { bands: Option[]; conditions: Option[] }) {
   const router = useRouter();
-  const [band, setBand] = useState(HP_BANDS[1].slug);
+  const available = bands.filter((b) => b.count > 0);
+  const [band, setBand] = useState(available[0]?.value ?? "");
   const [condition, setCondition] = useState("");
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        router.push(`/outboards/${band}${condition ? `?condition=${condition}` : ""}`);
+        router.push(band ? `/outboards/${band}${condition ? `?condition=${condition}` : ""}` : `/outboards${condition ? `?condition=${condition}` : ""}`);
       }}
       className="rounded-2xl bg-white p-4 text-navy shadow-2xl sm:p-5"
     >
@@ -25,9 +26,10 @@ export function HpSelector() {
         <label className="block">
           <span className="sr-only">Horsepower range</span>
           <select value={band} onChange={(e) => setBand(e.target.value)} className="h-12 w-full rounded-md border bg-white px-3 text-base font-semibold">
-            {HP_BANDS.map((b) => (
-              <option key={b.slug} value={b.slug}>
-                {b.label}
+            <option value="">Any horsepower</option>
+            {available.map((b) => (
+              <option key={b.value} value={b.value}>
+                {b.label} ({b.count})
               </option>
             ))}
           </select>
@@ -36,11 +38,13 @@ export function HpSelector() {
           <span className="sr-only">Condition</span>
           <select value={condition} onChange={(e) => setCondition(e.target.value)} className="h-12 w-full rounded-md border bg-white px-3 text-base font-semibold">
             <option value="">Any condition</option>
-            {Object.entries(CONDITION_LABELS).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
+            {conditions
+              .filter((c) => c.count > 0)
+              .map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
           </select>
         </label>
         <button type="submit" className="btn-enquire h-12 px-6 text-base">

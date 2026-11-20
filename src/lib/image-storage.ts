@@ -6,6 +6,7 @@ import { v2 as cloudinary } from "cloudinary";
 import { imageSize } from "image-size";
 import { prisma } from "./prisma";
 import { slugify } from "./format";
+import { normalizeProductPhoto } from "./photo-normalize";
 
 /**
  * Image storage for engine photos and the media library.
@@ -181,11 +182,15 @@ export async function saveLinkToMedia(link: string, alt?: string | null) {
   const existing = await prisma.mediaAsset.findUnique({ where: { sourceUrl: clean } });
   if (existing) return { asset: existing, reused: true };
   const img = await downloadImage(clean);
-  const stored = await storeImage(img.buffer, img.type, img.ext, alt || nameFromLink(img.finalUrl));
-  const { width, height } = dimensions(img.buffer);
+  // White-background supplier photos are trimmed and centred so engines sit consistently in every frame.
+  const norm = await normalizeProductPhoto(img.buffer).catch(() => null);
+  const buffer = norm?.buffer ?? img.buffer;
+  const type = norm ? "image/webp" : img.type;
+  const stored = await storeImage(buffer, type, norm ? "webp" : img.ext, alt || nameFromLink(img.finalUrl));
+  const { width, height } = norm ? { width: norm.width, height: norm.height } : dimensions(img.buffer);
   try {
     const asset = await prisma.mediaAsset.create({
-      data: { url: stored.url, storageKey: stored.storageKey, sourceUrl: clean, alt: alt || null, width, height, bytes: img.buffer.length, contentType: img.type },
+      data: { url: stored.url, storageKey: stored.storageKey, sourceUrl: clean, alt: alt || null, width, height, bytes: buffer.length, contentType: type },
     });
     return { asset, reused: false };
   } catch {

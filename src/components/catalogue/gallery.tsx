@@ -17,7 +17,7 @@ export function Gallery({ images, title }: { images: Img[]; title: string }) {
 
   if (!images.length) {
     return (
-      <div className="aspect-[4/3] rounded-2xl bg-grey-100">
+      <div className="photo-frame aspect-[4/3] rounded-2xl">
         <EnginePlaceholder />
       </div>
     );
@@ -28,7 +28,7 @@ export function Gallery({ images, title }: { images: Img[]; title: string }) {
   return (
     <div className="space-y-3">
       <div
-        className="group relative aspect-[4/3] cursor-zoom-in overflow-hidden rounded-2xl bg-grey-100"
+        className="photo-frame group relative aspect-[4/3] cursor-zoom-in overflow-hidden rounded-2xl"
         onMouseMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
           setOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
@@ -42,7 +42,7 @@ export function Gallery({ images, title }: { images: Img[]; title: string }) {
           fill
           priority={active === 0}
           sizes="(min-width:1024px) 640px, 100vw"
-          className={cn("object-contain p-6 transition-transform duration-200", origin && "md:scale-[1.8]")}
+          className={cn("object-contain p-4 transition-transform duration-200 sm:p-6", origin && "md:scale-[1.8]")}
           style={origin ? { transformOrigin: origin } : undefined}
         />
         <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold shadow">
@@ -85,7 +85,7 @@ export function Gallery({ images, title }: { images: Img[]; title: string }) {
                 onClick={() => setActive(i)}
                 aria-label={`Show photo ${i + 1}`}
                 aria-current={i === active}
-                className={cn("relative block aspect-square w-full overflow-hidden rounded-lg border-2 bg-grey-100", i === active ? "border-marine" : "border-transparent hover:border-grey-200")}
+                className={cn("photo-frame relative block aspect-square w-full overflow-hidden rounded-lg border-2", i === active ? "border-marine" : "border-transparent hover:border-grey-200")}
               >
                 <Image src={im.url} alt="" fill sizes="96px" loading="lazy" className="object-contain p-1" />
               </button>
@@ -97,7 +97,7 @@ export function Gallery({ images, title }: { images: Img[]; title: string }) {
       <Dialog open={zoomOpen} onOpenChange={setZoomOpen}>
         <DialogContent className="h-[92dvh] max-w-[96vw] p-0 sm:max-w-[96vw]">
           <DialogTitle className="sr-only">{title} photo {active + 1}</DialogTitle>
-          <div className="relative h-full w-full overflow-auto bg-white">
+          <div className="photo-frame relative h-full w-full overflow-auto">
             <Image src={img.url} alt={img.alt || title} fill sizes="96vw" className="object-contain" quality={90} />
           </div>
           {images.length > 1 && (

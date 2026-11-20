@@ -37,3 +37,6 @@ next-env.d.ts
 
 # prisma generated
 /src/generated
+
+# local script logs
+/scripts/output

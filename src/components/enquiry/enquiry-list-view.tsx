@@ -34,7 +34,7 @@ export function EnquiryListView() {
         <ul className="divide-y rounded-xl border bg-white">
           {list.items.map((i) => (
             <li key={i.id} className="flex items-center gap-4 p-4">
-              <Link href={i.path} className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-grey-100">
+              <Link href={i.path} className="photo-frame relative size-20 shrink-0 overflow-hidden rounded-lg">
                 {i.image ? <Image src={i.image} alt="" fill sizes="80px" className="object-contain p-1" /> : <EnginePlaceholder label="" />}
               </Link>
               <div className="min-w-0 flex-1">

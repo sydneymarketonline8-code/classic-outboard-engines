@@ -157,6 +157,16 @@
   .btn-enquire {
     @apply inline-flex items-center justify-center gap-2 rounded-md bg-marine px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-marine-600 focus-visible:ring-2 focus-visible:ring-marine focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-60;
   }
+  /* Supplier photos come on white backgrounds of different sizes. Multiplying
+     them onto one light grey makes every white edge disappear, so engines sit
+     consistently in their frames whatever the original canvas. */
+  .photo-frame {
+    background-color: #f3f5f7;
+    isolation: isolate;
+  }
+  .photo-frame img {
+    mix-blend-mode: multiply;
+  }
   .spec-table th {
     @apply w-1/2 py-2 pr-4 text-left text-sm font-medium text-muted-foreground align-top;
   }

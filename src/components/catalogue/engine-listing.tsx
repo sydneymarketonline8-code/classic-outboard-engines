@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import type { Prisma } from "@prisma/client";
-import { getFacets, getProducts } from "@/lib/products";
+import { getCategoryCounts, getFacets, getProducts } from "@/lib/products";
 import { filtersToQuery, hasActiveFilters, type Filters as FilterState } from "@/lib/filters";
 import { ProductCard } from "./product-card";
 import { Filters, SortSelect } from "./filters";
@@ -15,12 +15,12 @@ type Props = {
 };
 
 export async function EngineListing({ basePath, base = {}, filters, hideBrand, hideHp }: Props) {
-  const [{ items, total, pageCount }, facets] = await Promise.all([getProducts(filters, base), getFacets(base)]);
+  const [{ items, total, pageCount }, facets, counts] = await Promise.all([getProducts(filters, base), getFacets(base), getCategoryCounts(base)]);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
       <Suspense>
-        <Filters facets={facets} hideBrand={hideBrand} hideHp={hideHp} />
+        <Filters facets={facets} counts={counts} hideBrand={hideBrand} hideHp={hideHp} />
       </Suspense>
       <div className="min-w-0">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">

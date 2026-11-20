@@ -16,14 +16,14 @@ export function ProductCard({ p, priority = false }: { p: ProductCardData; prior
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border bg-white transition hover:-translate-y-0.5 hover:shadow-lg">
-      <Link href={href} className="relative block aspect-[4/3] bg-grey-100" tabIndex={-1} aria-hidden="true">
+      <Link href={href} className="photo-frame relative block aspect-[4/3]" tabIndex={-1} aria-hidden="true">
         {img ? (
           <Image
             src={img.url}
             alt={img.alt || `${p.brand.name} ${p.title}`}
             fill
             sizes="(min-width:1280px) 300px, (min-width:768px) 33vw, (min-width:640px) 50vw, 100vw"
-            className="object-contain p-4 transition group-hover:scale-[1.03]"
+            className="object-contain p-3 transition duration-300 group-hover:scale-[1.04]"
             priority={priority}
           />
         ) : (

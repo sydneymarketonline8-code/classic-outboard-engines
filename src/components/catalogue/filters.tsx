@@ -15,9 +15,11 @@ type Facets = {
   priceMax: number;
 };
 
-type Props = { facets: Facets; hideBrand?: boolean; hideHp?: boolean };
+type Counts = Record<"condition" | "stroke" | "shaft" | "start" | "steering" | "bands", Record<string, number>>;
 
-const GROUPS: { key: string; title: string; labels: Record<string, string> }[] = [
+type Props = { facets: Facets; counts?: Counts; hideBrand?: boolean; hideHp?: boolean };
+
+const GROUPS: { key: Exclude<keyof Counts, "bands">; title: string; labels: Record<string, string> }[] = [
   { key: "condition", title: "Condition", labels: CONDITION_LABELS },
   { key: "stroke", title: "Stroke", labels: STROKE_LABELS },
   { key: "shaft", title: "Shaft length", labels: SHAFT_LABELS },
@@ -61,7 +63,7 @@ function useFilterNav() {
   return { sp, getList, toggle, setRange, push, pending, pathname, router };
 }
 
-function FilterPanel({ facets, hideBrand, hideHp }: Props) {
+function FilterPanel({ facets, counts, hideBrand, hideHp }: Props) {
   const { sp, getList, toggle, setRange, push } = useFilterNav();
   const hpMin = sp.get("hpMin");
   const hpMax = sp.get("hpMax");
@@ -94,12 +96,15 @@ function FilterPanel({ facets, hideBrand, hideHp }: Props) {
         <Group title="Horsepower">
           {HP_BANDS.map((band) => {
             const active = hpMin === String(band.min) && hpMax === String(band.max);
+            const n = counts?.bands[band.slug];
+            if (counts && !n && !active) return null;
             return (
               <Check
                 key={band.slug}
                 checked={active}
                 onChange={() => (active ? setRange("hpMin", "hpMax", null, null) : setRange("hpMin", "hpMax", band.min, band.max))}
                 label={band.label}
+                count={n}
                 radio
               />
             );
@@ -107,13 +112,19 @@ function FilterPanel({ facets, hideBrand, hideHp }: Props) {
         </Group>
       )}
 
-      {GROUPS.map((g) => (
-        <Group key={g.key} title={g.title}>
-          {Object.entries(g.labels).map(([v, l]) => (
-            <Check key={v} checked={getList(g.key).includes(v)} onChange={() => toggle(g.key, v)} label={l} />
-          ))}
-        </Group>
-      ))}
+      {GROUPS.map((g) => {
+        const selected = getList(g.key);
+        // Hide options with no stock, and groups where there is nothing to choose between.
+        const options = Object.entries(g.labels).filter(([v]) => !counts || (counts[g.key][v] ?? 0) > 0 || selected.includes(v));
+        if (options.length === 0 || (counts && options.length === 1 && selected.length === 0)) return null;
+        return (
+          <Group key={g.key} title={g.title}>
+            {options.map(([v, l]) => (
+              <Check key={v} checked={selected.includes(v)} onChange={() => toggle(g.key, v)} label={l} count={counts?.[g.key][v]} />
+            ))}
+          </Group>
+        );
+      })}
 
       {facets.priceMax > 0 && (
         <Group title="Price">

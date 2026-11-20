@@ -138,8 +138,8 @@ export function ImageUploader({ initial, defaultAlt }: { initial: UploadedImage[
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {images.map((img, i) => (
-          <div key={img.url} className="group relative overflow-hidden rounded-lg border bg-grey-50">
-            <div className="relative aspect-[4/3]">
+          <div key={img.url} className="group relative overflow-hidden rounded-lg border bg-white">
+            <div className="photo-frame relative aspect-[4/3]">
               <Image src={img.url} alt={img.alt ?? ""} fill sizes="200px" className="object-contain" />
             </div>
             {i === 0 && <span className="absolute left-2 top-2 rounded bg-navy px-1.5 py-0.5 text-[10px] font-semibold text-white">MAIN</span>}

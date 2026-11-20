@@ -12,18 +12,18 @@ export type HpBand = {
 
 export const HP_BANDS: HpBand[] = [
   {
-    slug: "2-5-to-9-9-hp",
-    label: "2.5 – 9.9 HP",
-    shortLabel: "2.5–9.9",
-    min: 2.5,
-    max: 9.9,
+    slug: "under-15-hp",
+    label: "Up to 9.9 HP",
+    shortLabel: "Up to 9.9",
+    min: 0,
+    max: 14.99,
     intro:
-      "Portable outboards from 2.5 to 9.9 HP are the engines you can lift onto a transom by hand. They suit tenders, inflatables, small tinnies, canoes and sailboat auxiliaries. Most are tiller-steered with manual start, and the lightest models carry integral fuel tanks. In this range shaft length matters more than people expect: a short-shaft motor on a deep-transom dinghy will cavitate, while a long shaft on a shallow inflatable drags.",
+      "Portable outboards up to 9.9 HP are the engines you can lift onto a transom by hand. They suit tenders, inflatables, small tinnies, canoes and sailboat auxiliaries. Most are tiller-steered with manual start, and the lightest models carry integral fuel tanks. In this range shaft length matters more than people expect: a short-shaft motor on a deep-transom dinghy will cavitate, while a long shaft on a shallow inflatable drags.",
     useCases: "Tenders, inflatables, small tinnies, kayaks and canoes, sailboat auxiliaries, trolling.",
     faqs: [
       {
         q: "Can I carry a 9.9 HP outboard on my own?",
-        a: "Most 9.9 HP four-strokes weigh between 37 and 45 kg, so they can be lifted by one fit adult but are awkward. Engines from 2.5 to 6 HP (roughly 13 to 27 kg) are much easier to handle. Check the weight figure on each listing.",
+        a: "Most 9.9 HP four-strokes weigh between 37 and 45 kg, so they can be lifted by one fit adult but are awkward. Engines from 2.3 to 6 HP (roughly 13 to 27 kg) are much easier to handle. Check the weight figure on each listing.",
       },
       {
         q: "Short or long shaft for an inflatable?",
@@ -40,17 +40,17 @@ export const HP_BANDS: HpBand[] = [
     ],
   },
   {
-    slug: "15-to-30-hp",
-    label: "15 – 30 HP",
-    shortLabel: "15–30",
+    slug: "15-to-35-hp",
+    label: "15 – 35 HP",
+    shortLabel: "15–35",
     min: 15,
-    max: 30,
+    max: 39.99,
     intro:
-      "The 15 to 30 HP class is the workhorse range for tinnies, punts, small centre consoles and inflatable RIBs up to about 4.5 metres. These engines can be tiller or remote steered, come in manual or electric start, and this is where power tilt starts to appear as an option. A 20 to 30 HP engine on a 4 metre aluminium boat is one of the most popular combinations we are asked about.",
-    useCases: "Tinnies 3.6–4.5 m, small RIBs, punts, estuary fishing boats, hire fleets.",
+      "The 15 to 35 HP class is the workhorse range for tinnies, punts, small centre consoles and inflatable RIBs up to about 4.5 metres. These engines can be tiller or remote steered, come in manual or electric start, and this is where power tilt starts to appear as an option. A 20 to 30 HP engine on a 4 metre aluminium boat is one of the most popular combinations we are asked about.",
+    useCases: "Tinnies 3.6–4.8 m, small RIBs, punts, estuary fishing boats, hire fleets.",
     faqs: [
       {
-        q: "Tiller or remote steering for a 20 to 30 HP?",
+        q: "Tiller or remote steering for a 20 to 35 HP?",
         a: "Tiller steering is simpler, cheaper and keeps the boat open. Remote steering (side console or centre console) suits longer trips and boats over about 4 metres. Many engines in this range can be converted between the two with a kit, so tell us what your boat has.",
       },
       {
@@ -68,13 +68,13 @@ export const HP_BANDS: HpBand[] = [
     ],
   },
   {
-    slug: "40-to-90-hp",
-    label: "40 – 90 HP",
-    shortLabel: "40–90",
+    slug: "40-to-100-hp",
+    label: "40 – 100 HP",
+    shortLabel: "40–100",
     min: 40,
-    max: 90,
+    max: 114.99,
     intro:
-      "Between 40 and 90 HP you move into remote-steered, electric-start engines with power trim and tilt as standard on most models. This range powers 4.5 to 5.8 metre fibreglass runabouts, plate-aluminium fishing boats, bowriders and larger RIBs. Shaft length is almost always 20-inch long, with 25-inch on deeper transoms. Weight is worth comparing closely: a modern 60 HP four-stroke can weigh less than an older 50.",
+      "Between 40 and 100 HP you move into remote-steered, electric-start engines with power trim and tilt as standard on most models. This range powers 4.5 to 5.8 metre fibreglass runabouts, plate-aluminium fishing boats, bowriders and larger RIBs. Shaft length is almost always 20-inch long, with 25-inch on deeper transoms. Weight is worth comparing closely: a modern 60 HP four-stroke can weigh less than an older 50.",
     useCases: "Runabouts 4.5–5.8 m, plate boats, bowriders, RIBs, family ski boats at the upper end.",
     faqs: [
       {
@@ -100,7 +100,7 @@ export const HP_BANDS: HpBand[] = [
     label: "115 – 200 HP",
     shortLabel: "115–200",
     min: 115,
-    max: 200,
+    max: 224.99,
     intro:
       "The 115 to 200 HP range covers serious offshore fishing boats, 5.8 to 7 metre cabin boats, pontoon boats and performance bowriders. Almost everything here is remote steered with power trim, digital or mechanical controls, and 20 or 25-inch shafts. Gearcase choice, propeller selection and whether your boat is set up for mechanical or digital throttle and shift are the main things we need to know to quote accurately.",
     useCases: "Offshore fishing boats, 5.8–7 m cabin and half-cabin boats, pontoons, large bowriders.",
@@ -124,13 +124,13 @@ export const HP_BANDS: HpBand[] = [
     ],
   },
   {
-    slug: "225-to-450-hp",
-    label: "225 – 450 HP",
-    shortLabel: "225–450",
+    slug: "225-hp-and-over",
+    label: "225 HP and over",
+    shortLabel: "225+",
     min: 225,
-    max: 450,
+    max: 1000,
     intro:
-      "From 225 to 450 HP you are powering large offshore boats, performance hulls and twin or triple installations. Counter-rotating gearcases, 25 and 30-inch shafts, digital controls and joystick-ready systems are the norm. These engines are rarely a straight swap: rigging, batteries, steering and fuel delivery all need to be matched. Every enquiry at this level gets a detailed written quote covering the whole installation.",
+      "From 225 HP upwards you are powering large offshore boats, performance hulls and twin or triple installations. Counter-rotating gearcases, 25 and 30-inch shafts, digital controls and joystick-ready systems are the norm. These engines are rarely a straight swap: rigging, batteries, steering and fuel delivery all need to be matched. Every enquiry at this level gets a detailed written quote covering the whole installation.",
     useCases: "Offshore sportfishing, 7–11 m hulls, twin and triple rigs, performance and commercial vessels.",
     faqs: [
       {
@@ -156,6 +156,14 @@ export const HP_BANDS: HpBand[] = [
 export function findBand(slug: string): HpBand | undefined {
   return HP_BANDS.find((b) => b.slug === slug);
 }
+
+/** Old band URLs, kept as permanent redirects. */
+export const LEGACY_BAND_REDIRECTS: Record<string, string> = {
+  "2-5-to-9-9-hp": "under-15-hp",
+  "15-to-30-hp": "15-to-35-hp",
+  "40-to-90-hp": "40-to-100-hp",
+  "225-to-450-hp": "225-hp-and-over",
+};
 
 export function bandForHp(hp: number): HpBand | undefined {
   return HP_BANDS.find((b) => hp >= b.min && hp <= b.max);

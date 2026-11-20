@@ -104,7 +104,7 @@ export default async function AdminProductsPage({
               <tr key={p.id} className="hover:bg-grey-50">
                 <td className="px-4 py-2.5">
                   <Link href={`/admin/products/${p.id}`} className="flex items-center gap-3">
-                    <span className="relative size-11 shrink-0 overflow-hidden rounded bg-grey-100">
+                    <span className="photo-frame relative size-11 shrink-0 overflow-hidden rounded">
                       {p.images[0] ? (
                         <Image src={p.images[0].url} alt="" fill sizes="44px" className="object-cover" />
                       ) : (
