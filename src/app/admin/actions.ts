@@ -10,7 +10,7 @@ import { slugify } from "@/lib/format";
 import { brandInputSchema, productInputSchema } from "@/lib/validation";
 import { ENQUIRY_STATUS_VALUES } from "@/lib/labels";
 import { deleteImage, isAllowedImageUrl, signUpload } from "@/lib/cloudinary";
-import { parseCsv, csvRowToProductInput } from "@/lib/csv";
+import { csvRowToProductInput } from "@/lib/csv";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 export type FormState = {
@@ -191,19 +191,23 @@ export async function getUploadSignatureAction() {
 }
 
 /* ---------------- CSV import ---------------- */
+// The browser parses the CSV and sends rows in small batches, so large stock
+// lists never hit upload size limits or function timeouts.
 
-export type ImportResult = FormState & { created?: number; updated?: number; rowErrors?: { row: number; error: string }[] };
+export type ImportBatchResult = {
+  created: number;
+  updated: number;
+  rowErrors: { row: number; error: string }[];
+};
 
-export async function importCsvAction(_prev: ImportResult, formData: FormData): Promise<ImportResult> {
+const MAX_BATCH = 50;
+
+export async function importRowsAction(
+  records: { row: number; data: Record<string, string> }[],
+  publish: boolean,
+): Promise<ImportBatchResult> {
   await requireAdmin();
-  const file = formData.get("file");
-  const publish = formData.get("publish") === "on";
-  if (!(file instanceof File) || file.size === 0) return { message: "Choose a CSV file." };
-  if (file.size > 2_000_000) return { message: "CSV is larger than 2 MB. Split it into smaller files." };
-
-  const rows = parseCsv(await file.text());
-  if (rows.length < 2) return { message: "The CSV has no data rows." };
-  const [header, ...dataRows] = rows;
+  const batch = Array.isArray(records) ? records.slice(0, MAX_BATCH) : [];
   const brands = await prisma.brand.findMany();
   const brandBySlug = new Map(brands.map((b) => [b.slug, b]));
 
@@ -211,83 +215,108 @@ export async function importCsvAction(_prev: ImportResult, formData: FormData): 
   let updated = 0;
   const rowErrors: { row: number; error: string }[] = [];
 
-  for (let i = 0; i < dataRows.length; i++) {
-    const rowNum = i + 2;
-    const record = Object.fromEntries(header.map((h, idx) => [h.trim(), (dataRows[i][idx] ?? "").trim()]));
-    if (Object.values(record).every((v) => !v)) continue;
-
-    const brandName = record.brand || "";
+  // Validate every row first, then look up existing slugs in one query.
+  const ready: { row: number; slug: string; payload: Prisma.ProductUncheckedCreateInput }[] = [];
+  for (const { row, data } of batch) {
+    const record = Object.fromEntries(Object.entries(data ?? {}).map(([k, v]) => [k, String(v ?? "").slice(0, 20000)]));
+    const brandName = (record.brand || "").trim();
     const brandSlug = slugify(brandName);
     if (!brandSlug) {
-      rowErrors.push({ row: rowNum, error: "Missing brand" });
+      rowErrors.push({ row, error: "brand: missing (add a Brand or Make column)" });
+      continue;
+    }
+    if (!record.modelCode) {
+      rowErrors.push({ row, error: "modelCode: missing (add a Model code, Model or SKU column)" });
       continue;
     }
     let brand = brandBySlug.get(brandSlug);
     if (!brand) {
-      brand = await prisma.brand.create({ data: { name: brandName, slug: brandSlug } });
+      try {
+        brand = await prisma.brand.upsert({ where: { slug: brandSlug }, update: {}, create: { name: brandName, slug: brandSlug } });
+      } catch {
+        brand = (await prisma.brand.findFirst({ where: { OR: [{ slug: brandSlug }, { name: brandName }] } })) ?? undefined;
+      }
+      if (!brand) {
+        rowErrors.push({ row, error: `brand: could not create "${brandName}"` });
+        continue;
+      }
       brandBySlug.set(brandSlug, brand);
     }
 
-    const input = csvRowToProductInput(record, brand.id, publish);
-    const parsed = productInputSchema.safeParse(input);
+    const parsed = productInputSchema.safeParse(csvRowToProductInput(record, brand.id, publish));
     if (!parsed.success) {
-      const first = Object.entries(parsed.error.flatten().fieldErrors)[0];
-      rowErrors.push({ row: rowNum, error: first ? `${first[0]}: ${first[1]?.[0]}` : "Invalid row" });
+      const [field, msgs] = Object.entries(parsed.error.flatten().fieldErrors)[0] ?? [];
+      rowErrors.push({ row, error: field ? `${field}: ${msgs?.[0]}` : "Invalid row" });
       continue;
     }
     const d = parsed.data;
-    const slug = d.slug || slugify(`${brand.name} ${d.modelCode}${d.year ? ` ${d.year}` : ""}`);
-    const payload = {
-      title: d.title,
-      brandId: brand.id,
-      modelCode: d.modelCode,
-      horsepower: d.horsepower,
-      stroke: d.stroke as Prisma.ProductCreateInput["stroke"],
-      shaftLength: d.shaftLength,
-      startType: d.startType,
-      steering: d.steering,
-      trim: d.trim,
-      fuelSystem: d.fuelSystem,
-      displacementCc: d.displacementCc,
-      weightKg: d.weightKg,
-      rotation: d.rotation as Prisma.ProductCreateInput["rotation"],
-      condition: d.condition as Prisma.ProductCreateInput["condition"],
-      year: d.year,
-      hours: d.hours,
-      serialNumber: d.serialNumber,
-      price: d.price,
-      stockStatus: d.stockStatus as Prisma.ProductCreateInput["stockStatus"],
-      leadTime: d.leadTime,
-      warrantyText: d.warrantyText,
-      description: d.description,
-      inTheBox: d.inTheBox,
-      seoTitle: d.seoTitle,
-      seoDescription: d.seoDescription,
-      published: d.published,
-    };
+    ready.push({
+      row,
+      slug: d.slug || slugify(`${brand.name} ${d.modelCode}${d.year ? ` ${d.year}` : ""}`),
+      payload: {
+        slug: "",
+        title: d.title,
+        brandId: brand.id,
+        modelCode: d.modelCode,
+        horsepower: d.horsepower,
+        stroke: d.stroke as Prisma.ProductCreateInput["stroke"],
+        shaftLength: d.shaftLength,
+        startType: d.startType,
+        steering: d.steering,
+        trim: d.trim,
+        fuelSystem: d.fuelSystem,
+        displacementCc: d.displacementCc,
+        weightKg: d.weightKg,
+        rotation: d.rotation as Prisma.ProductCreateInput["rotation"],
+        condition: d.condition as Prisma.ProductCreateInput["condition"],
+        year: d.year,
+        hours: d.hours,
+        serialNumber: d.serialNumber,
+        price: d.price,
+        stockStatus: d.stockStatus as Prisma.ProductCreateInput["stockStatus"],
+        leadTime: d.leadTime,
+        warrantyText: d.warrantyText,
+        description: d.description,
+        inTheBox: d.inTheBox,
+        seoTitle: d.seoTitle,
+        seoDescription: d.seoDescription,
+        published: d.published,
+      },
+    });
+  }
+
+  const existing = await prisma.product.findMany({
+    where: { slug: { in: ready.map((r) => r.slug) } },
+    select: { id: true, slug: true },
+  });
+  const idBySlug = new Map(existing.map((e) => [e.slug, e.id]));
+
+  for (const r of ready) {
     try {
-      const existing = await prisma.product.findUnique({ where: { slug }, select: { id: true } });
-      if (existing) {
-        await prisma.product.update({ where: { id: existing.id }, data: payload });
+      const id = idBySlug.get(r.slug);
+      const { slug: _ignored, ...data } = r.payload;
+      void _ignored;
+      if (id) {
+        await prisma.product.update({ where: { id }, data });
         updated++;
       } else {
-        await prisma.product.create({ data: { ...payload, slug } });
+        const p = await prisma.product.create({ data: { ...data, slug: r.slug } });
+        idBySlug.set(r.slug, p.id); // a later duplicate row in the same file updates instead of failing
         created++;
       }
     } catch (err) {
-      rowErrors.push({ row: rowNum, error: (err as Error).message.slice(0, 160) });
+      rowErrors.push({ row: r.row, error: (err as Error).message.split("\n").pop()!.slice(0, 160) });
     }
   }
 
+  return { created, updated, rowErrors };
+}
+
+/** Called once after all batches so public pages and the sitemap show the new stock. */
+export async function finishImportAction() {
+  await requireAdmin();
   await revalidateProductPages();
   revalidatePath("/admin/products");
-  return {
-    ok: rowErrors.length === 0,
-    created,
-    updated,
-    rowErrors: rowErrors.slice(0, 50),
-    message: `Imported ${created} new and updated ${updated} existing engines${rowErrors.length ? `, ${rowErrors.length} rows skipped` : ""}.`,
-  };
 }
 
 /* ---------------- Brands ---------------- */

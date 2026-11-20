@@ -6,6 +6,9 @@ import { CSV_TEMPLATE_HEADER } from "@/lib/csv";
 
 export const metadata = { title: "CSV import" };
 
+// Each import batch runs as a Server Action on this route.
+export const maxDuration = 60;
+
 export default function ImportPage() {
   return (
     <div className="max-w-3xl space-y-5">
@@ -15,7 +18,7 @@ export default function ImportPage() {
       <h1 className="text-2xl font-bold">Import your stock list</h1>
       <div className="space-y-3 rounded-xl border bg-white p-6 text-sm leading-relaxed">
         <p>
-          Upload a CSV exported from your own stock spreadsheet. Each row becomes an engine. Rows are matched on the URL slug (generated
+          Upload a CSV exported from your own stock spreadsheet. Each row becomes an engine. You will see a preview of what was found before anything is saved. Rows are matched on the URL slug (generated
           from brand, model code and year), so re-importing the same file updates engines rather than duplicating them.
         </p>
         <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
@@ -31,6 +34,8 @@ export default function ImportPage() {
             Friendly values work: <code>4-stroke</code>, <code>long</code>, <code>20</code>, <code>power trim</code>, <code>reconditioned</code>,{" "}
             <code>in stock</code>.
           </li>
+          <li>Common headings are understood too, e.g. Make, Model, SKU, HP, Shaft, Price, Stock.</li>
+          <li>Prices such as &quot;$1,234&quot; are fine. Leave price blank, or write POA, to show &quot;Enquire for price&quot;.</li>
           <li>Photos are added afterwards on each engine&apos;s page.</li>
         </ul>
         <Button asChild variant="outline" size="sm">

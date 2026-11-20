@@ -23,7 +23,11 @@ const optNum = z
   .optional()
   .transform((v, ctx) => {
     if (v === undefined || v === "" || v === null) return null;
-    const n = typeof v === "number" ? v : Number(String(v).replace(/[^0-9.-]/g, ""));
+    if (typeof v === "number") return v;
+    // "$1,234.00" -> 1234. Text with no digits ("Enquire", "POA", "-") means "not set", never 0.
+    const cleaned = String(v).replace(/[^0-9.]/g, "");
+    if (!/[0-9]/.test(cleaned)) return null;
+    const n = Number(cleaned);
     if (!Number.isFinite(n) || n < 0) {
       ctx.addIssue({ code: "custom", message: "Must be a positive number" });
       return z.NEVER;
@@ -55,7 +59,10 @@ export const productInputSchema = z.object({
     .transform((v) => v || ""),
   brandId: z.string().min(1, "Choose a brand"),
   modelCode: z.string().trim().min(1, "Model code is required").max(80),
-  horsepower: z.coerce.number({ message: "Horsepower is required" }).positive().max(1000),
+  horsepower: z.preprocess(
+    (v) => (typeof v === "string" ? Number(v.replace(/[^0-9.]/g, "") || NaN) : v),
+    z.number({ message: "Horsepower is required, e.g. 9.9" }).positive("Horsepower must be above 0").max(1000),
+  ),
   stroke: z.enum(STROKE_VALUES as [string, ...string[]]),
   shaftLength: optEnum(SHAFT_VALUES),
   startType: optEnum(START_VALUES),
