@@ -114,7 +114,7 @@ export function EnquiryForm({ engines = [], mode = engines.length ? "engine" : "
         <legend className="px-1 text-sm font-medium">Your boat (optional, helps us quote accurately)</legend>
         <div className={cn("grid gap-3", !compact && "sm:grid-cols-3")}>
           <Input name="boatMake" placeholder="Make and model" aria-label="Boat make and model" />
-          <Input name="boatLength" placeholder="Length, e.g. 4.8 m" aria-label="Boat length" />
+          <Input name="boatLength" placeholder="Length, e.g. 16 ft" aria-label="Boat length" />
           <Input name="currentEngine" placeholder="Current engine" aria-label="Current engine" />
         </div>
       </fieldset>
