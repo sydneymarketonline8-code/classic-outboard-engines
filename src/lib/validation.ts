@@ -150,7 +150,7 @@ export const enquiryInputSchema = z.object({
   preferredContact: z.enum(["EMAIL", "PHONE"]).default("EMAIL"),
   source: optStr(500),
   /** Honeypot – real users never fill this. */
-  company_website: z.string().max(0).optional(),
+  hp_field: z.string().max(0).optional(),
   "cf-turnstile-response": z.string().optional(),
 });
 

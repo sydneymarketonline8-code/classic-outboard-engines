@@ -19,7 +19,8 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
   const raw = Object.fromEntries(formData.entries());
 
   // Honeypot: pretend success so bots learn nothing.
-  if (typeof raw.company_website === "string" && raw.company_website.length > 0) {
+  if (typeof raw.hp_field === "string" && raw.hp_field.length > 0) {
+    console.warn("[enquiry] honeypot filled, enquiry discarded");
     return { ok: true, enquiryId: "received" };
   }
 

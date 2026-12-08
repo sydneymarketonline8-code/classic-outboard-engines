@@ -119,11 +119,12 @@ export function EnquiryForm({ engines = [], mode = engines.length ? "engine" : "
         <Textarea id="message" name="message" rows={4} required defaultValue={defaultMessage} aria-invalid={!!err("message")} />
       </F>
 
-      {/* Honeypot: hidden from people, tempting to bots */}
+      {/* Honeypot: hidden from people, tempting to bots. The name and label must not look like
+          anything browser autofill knows (company, website, address…), or real customers trip it. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
-          Company website
-          <input type="text" name="company_website" tabIndex={-1} autoComplete="off" />
+          Leave this empty
+          <input type="text" name="hp_field" tabIndex={-1} autoComplete="off" data-lpignore="true" data-1p-ignore="" />
         </label>
       </div>
 
