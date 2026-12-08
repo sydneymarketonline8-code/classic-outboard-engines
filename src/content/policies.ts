@@ -27,13 +27,13 @@ export const POLICIES: Policy[] = [
       {
         heading: "Who we are",
         paragraphs: [
-          `${b.legalName}, ${address}. Phone ${b.phone}. Contact us about privacy at ${b.email}.`,
+          `${b.legalName}, ${address}. Contact us about privacy at ${b.email}.`,
         ],
       },
       {
         heading: "What we collect when you enquire",
         list: [
-          "Your name, email address and, if you give them, your phone number and ZIP code.",
+          "Your name, email address and, if you give them, your phone number, address and ZIP code.",
           "Details about your boat and current engine, and your message.",
           "The engines you asked about and the web page you sent the enquiry from.",
           "A one-way scrambled (hashed) version of your IP address and your browser type, used only to stop spam and abuse.",
@@ -108,7 +108,7 @@ export const POLICIES: Policy[] = [
         list: [
           "Written warranties (Magnuson-Moss Warranty Act): if a new engine comes with a manufacturer's or our own written warranty, you can see its full terms before you buy. Ask us and we will send them, and they are summarised on each listing.",
           "Implied warranties (Alabama Uniform Commercial Code): engines we sell must be fit for their ordinary purpose unless we clearly sell an engine \"as is\". Any engine sold as is will say so plainly in the listing and in your written quote. Where we give a written warranty, we do not exclude implied warranties.",
-          "Orders by phone, email or WhatsApp (FTC Mail, Internet, or Telephone Order Merchandise Rule): we only accept an order if we expect to ship within the time we tell you, or within 30 days if we do not state a time. If there is a delay we will tell you and you can cancel for a full refund of anything you have paid.",
+          "Orders by email (FTC Mail, Internet, or Telephone Order Merchandise Rule): we only accept an order if we expect to ship within the time we tell you, or within 30 days if we do not state a time. If there is a delay we will tell you and you can cancel for a full refund of anything you have paid.",
           "Honest dealing (Alabama Deceptive Trade Practices Act): we describe engines, prices and stock accurately. If you think we have not, contact us first. You can also contact the Alabama Attorney General's Consumer Interest Division.",
         ],
       },
@@ -120,7 +120,7 @@ export const POLICIES: Policy[] = [
       },
       {
         heading: "Business details",
-        paragraphs: [`${b.legalName}, ${address}. Phone ${b.phone}. WhatsApp ${b.phone}. Email ${b.email}.`],
+        paragraphs: [`${b.legalName}, ${address}. Email ${b.email}.`],
       },
     ],
   },
@@ -158,7 +158,7 @@ export const POLICIES: Policy[] = [
       },
       {
         heading: "Making a claim",
-        paragraphs: [`Contact us on ${b.phone} or ${b.email} with your engine's model and serial number and a description of the problem.`],
+        paragraphs: [`Email us at ${b.email} with your engine's model and serial number and a description of the problem.`],
       },
     ],
   },

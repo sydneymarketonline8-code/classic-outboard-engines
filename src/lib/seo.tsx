@@ -24,7 +24,6 @@ export function organizationJsonLd(): JsonLd {
     url: siteConfig.url,
     logo: absoluteUrl("/logo-512.png"),
     email: isPlaceholder(b.email) ? undefined : b.email,
-    telephone: isPlaceholder(b.phone) ? undefined : b.phone,
   };
 }
 
@@ -38,7 +37,6 @@ export function localBusinessJsonLd(): JsonLd {
     legalName: isPlaceholder(b.legalName) ? undefined : b.legalName,
     url: siteConfig.url,
     image: absoluteUrl("/opengraph-image"),
-    telephone: isPlaceholder(b.phone) ? undefined : b.phone,
     email: isPlaceholder(b.email) ? undefined : b.email,
     address: isPlaceholder(b.city)
       ? undefined
@@ -51,9 +49,7 @@ export function localBusinessJsonLd(): JsonLd {
           addressCountry: siteConfig.countryCode,
         },
     areaServed: { "@type": "Country", name: siteConfig.country },
-    contactPoint: [
-      { "@type": "ContactPoint", telephone: "+1-256-365-7197", contactType: "sales", areaServed: "US", availableLanguage: "English" },
-    ],
+    contactPoint: [{ "@type": "ContactPoint", email: b.email, contactType: "sales", areaServed: "US", availableLanguage: "English" }],
     openingHoursSpecification: b.openingHoursSpecification.length
       ? b.openingHoursSpecification.map((o) => ({ "@type": "OpeningHoursSpecification", ...o }))
       : undefined,

@@ -164,6 +164,7 @@ model Enquiry {
   email            String
   phone            String?
   postcode         String?
+  address          String?
   boatMake         String?
   boatLength       String?
   currentEngine    String?

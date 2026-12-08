@@ -29,10 +29,6 @@ export const siteConfig = {
     region: "Alabama",
     regionCode: "AL",
     postcode: "",
-    phone: "+1 (256) 365-7197",
-    phoneHref: "tel:+12563657197",
-    /** WhatsApp click-to-chat (same number). */
-    whatsappNumber: "12563657197",
     email: "info@classicoutboardengines.com",
     openingHours: [
       { days: "Monday – Friday", hours: "[OPENING HOURS]" },
@@ -68,8 +64,3 @@ export function addressLines(): string[] {
   return [street, town, siteConfig.country].filter(Boolean);
 }
 
-/** WhatsApp click-to-chat link, optionally with a pre-filled message. */
-export function whatsappUrl(message?: string): string {
-  const base = `https://wa.me/${siteConfig.business.whatsappNumber}`;
-  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
-}

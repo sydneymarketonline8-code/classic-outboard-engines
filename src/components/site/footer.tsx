@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { MessageCircle, Phone, Mail, MapPin } from "lucide-react";
-import { siteConfig, addressLines, whatsappUrl } from "@/lib/site-config";
+import { Mail, MapPin } from "lucide-react";
+import { siteConfig, addressLines } from "@/lib/site-config";
 import { HP_BANDS } from "@/lib/hp-bands";
 import { Logo } from "./logo";
 
@@ -66,16 +66,6 @@ export function Footer() {
                   </span>
                 ))}
               </span>
-            </p>
-            <p>
-              <a href={b.phoneHref} className="inline-flex items-center gap-2 hover:text-white">
-                <Phone className="size-4 text-marine" /> {b.phone}
-              </a>
-            </p>
-            <p>
-              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-white">
-                <MessageCircle className="size-4 text-marine" /> WhatsApp us
-              </a>
             </p>
             <p>
               <a href={`mailto:${b.email}`} className="inline-flex items-center gap-2 break-all hover:text-white">

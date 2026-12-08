@@ -143,6 +143,7 @@ export const enquiryInputSchema = z.object({
     .transform((v) => v || null)
     .refine((v) => !v || /^[0-9+()\-.\s]{6,40}$/.test(v), "Please enter a valid phone number"),
   postcode: optStr(20),
+  address: optStr(300),
   boatMake: optStr(120),
   boatLength: optStr(40),
   currentEngine: optStr(160),

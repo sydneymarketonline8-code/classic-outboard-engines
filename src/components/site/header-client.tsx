@@ -7,7 +7,7 @@ import { ClipboardList, Menu, Search, X } from "lucide-react";
 import { useEnquiryList } from "@/lib/enquiry-list";
 import { HP_BANDS } from "@/lib/hp-bands";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { siteConfig, whatsappUrl } from "@/lib/site-config";
+import { siteConfig } from "@/lib/site-config";
 
 export function EnquiryListLink() {
   const { items } = useEnquiryList();
@@ -114,16 +114,14 @@ export function MobileMenu({ brands }: { brands: { name: string; slug: string }[
               ))}
             </ul>
             <div className="space-y-2">
-              <a href={siteConfig.business.phoneHref} className="btn-enquire w-full">
-                Call {siteConfig.business.phone}
-              </a>
+              <Link href="/contact" onClick={close} className="btn-enquire w-full">
+                Send an enquiry
+              </Link>
               <a
-                href={whatsappUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={`mailto:${siteConfig.business.email}`}
                 className="inline-flex w-full items-center justify-center rounded-md border border-navy px-5 py-3 text-sm font-semibold"
               >
-                Message us on WhatsApp
+                Email {siteConfig.business.email}
               </a>
             </div>
           </nav>

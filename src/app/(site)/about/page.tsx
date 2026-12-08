@@ -49,7 +49,7 @@ export default function AboutPage() {
         <div className="mt-10 rounded-2xl bg-navy p-6 text-white sm:p-8">
           <h2 className="text-xl font-bold">Come and see us, or send an enquiry</h2>
           <p className="mt-1 text-white/80">
-            {b.city}, {b.region} · {b.phone} · {b.email}
+            {b.city}, {b.region} · {b.email}
           </p>
           <Link href="/contact" className="btn-enquire mt-4">
             Contact us

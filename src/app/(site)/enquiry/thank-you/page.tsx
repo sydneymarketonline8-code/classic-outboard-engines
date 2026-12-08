@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
-import { siteConfig, whatsappUrl } from "@/lib/site-config";
+import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Thanks, we have your enquiry",
@@ -58,11 +58,8 @@ export default async function ThankYouPage({ searchParams }: { searchParams: Pro
         <Link href="/guides" className="rounded-md border border-navy px-4 py-2.5 text-sm font-semibold">
           Read our buying guides
         </Link>
-        <a href={b.phoneHref} className="btn-enquire">
-          Need it sooner? Call {b.phone}
-        </a>
-        <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="rounded-md border border-navy px-4 py-2.5 text-sm font-semibold">
-          WhatsApp us
+        <a href={`mailto:${b.email}`} className="btn-enquire">
+          Need it sooner? Email {b.email}
         </a>
       </div>
     </div>

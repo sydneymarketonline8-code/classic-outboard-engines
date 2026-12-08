@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ChevronDown, MessageCircle, Phone } from "lucide-react";
+import { ChevronDown, Mail } from "lucide-react";
 import { getBrands } from "@/lib/products";
 import { HP_BANDS } from "@/lib/hp-bands";
-import { siteConfig, whatsappUrl } from "@/lib/site-config";
+import { siteConfig } from "@/lib/site-config";
 import { Logo } from "./logo";
 import { HeaderSearch, EnquiryListLink, MobileMenu } from "./header-client";
 
@@ -16,11 +16,8 @@ export async function Header() {
         <div className="container-site flex h-8 items-center justify-between">
           <p>Florence, Alabama · Every sale starts with an enquiry and a written quote.</p>
           <div className="flex items-center gap-5">
-            <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-marine">
-              <MessageCircle className="size-3.5" /> WhatsApp
-            </a>
-            <a href={b.phoneHref} className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-marine">
-              <Phone className="size-3.5" /> {b.phone}
+            <a href={`mailto:${b.email}`} className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-marine">
+              <Mail className="size-3.5" /> {b.email}
             </a>
           </div>
         </div>
@@ -79,9 +76,6 @@ export async function Header() {
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <HeaderSearch />
-          <a href={b.phoneHref} className="inline-flex size-10 items-center justify-center rounded-md hover:bg-grey-50 md:hidden" aria-label={`Call us on ${b.phone}`}>
-            <Phone className="size-5" />
-          </a>
           <EnquiryListLink />
           <Link href="/contact" className="btn-enquire hidden py-2.5 xl:inline-flex">
             Ask us

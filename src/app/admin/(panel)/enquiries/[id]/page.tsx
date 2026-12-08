@@ -41,7 +41,7 @@ export default async function EnquiryDetailPage({ params }: { params: Promise<{ 
     "",
     "Kind regards,",
     siteConfig.business.legalName,
-    siteConfig.business.phone,
+    siteConfig.business.email,
     "",
     "----- Original enquiry -----",
     e.message,
@@ -145,6 +145,7 @@ export default async function EnquiryDetailPage({ params }: { params: Promise<{ 
                 <Row label="Email" value={<a className="underline" href={`mailto:${e.email}`}>{e.email}</a>} />
                 <Row label="Phone" value={e.phone} />
                 <Row label="ZIP code" value={e.postcode} />
+                <Row label="Address" value={e.address} />
                 <Row label="Prefers" value={e.preferredContact === "PHONE" ? "Phone" : "Email"} />
                 <Row label="Boat make" value={e.boatMake} />
                 <Row label="Boat length" value={e.boatLength} />

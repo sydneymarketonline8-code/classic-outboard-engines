@@ -10,6 +10,7 @@ type EnquiryEmailData = {
   email: string;
   phone?: string | null;
   postcode?: string | null;
+  address?: string | null;
   boatMake?: string | null;
   boatLength?: string | null;
   currentEngine?: string | null;
@@ -71,6 +72,7 @@ export async function sendOwnerNotification(data: EnquiryEmailData): Promise<voi
         ${row("Email", data.email)}
         ${row("Phone", data.phone)}
         ${row("ZIP code", data.postcode)}
+        ${row("Address", data.address)}
         ${row("Preferred contact", data.preferredContact === "PHONE" ? "Phone" : "Email")}
         ${row("Boat make", data.boatMake)}
         ${row("Boat length", data.boatLength)}
@@ -106,7 +108,7 @@ export async function sendCustomerAcknowledgement(data: EnquiryEmailData): Promi
         ${row("Current engine", data.currentEngine)}
       </table>
       <p>If anything above is wrong, just reply to this email.</p>
-      <p style="color:#64748b;font-size:13px">${escapeHtml(siteConfig.business.legalName)} · ${escapeHtml(siteConfig.business.phone)} · ${escapeHtml(siteConfig.business.email)}<br/>Reference ${data.id}</p>
+      <p style="color:#64748b;font-size:13px">${escapeHtml(siteConfig.business.legalName)} · ${escapeHtml(siteConfig.business.email)}<br/>Reference ${data.id}</p>
     </div>`;
   const text = `Thanks ${data.name}, we have your enquiry.\n\nWe will reply with a written quote ${siteConfig.enquiry.responseTime}.\n\nEngine(s):\n${enginesText(data.engines)}\n\nYour message:\n${data.message}\n\nReference ${data.id}`;
 

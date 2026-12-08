@@ -101,9 +101,17 @@ export function EnquiryForm({ engines = [], mode = engines.length ? "engine" : "
         <F label="Email" name="email" error={err("email")} required>
           <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" required aria-invalid={!!err("email")} />
         </F>
+        <F label="Phone" name="phone" error={err("phone")}>
+          <Input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" aria-invalid={!!err("phone")} />
+        </F>
         <F label="ZIP code" name="postcode" error={err("postcode")} hint="Helps us quote delivery">
           <Input id="postcode" name="postcode" autoComplete="postal-code" />
         </F>
+        <div className={cn(!compact && "sm:col-span-2")}>
+          <F label="Address" name="address" error={err("address")}>
+            <Input id="address" name="address" autoComplete="street-address" placeholder="Street, city, state" aria-invalid={!!err("address")} />
+          </F>
+        </div>
       </div>
 
       <fieldset className="rounded-lg border p-3">

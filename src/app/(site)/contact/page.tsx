@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { siteConfig, addressLines, whatsappUrl } from "@/lib/site-config";
+import { Clock, Mail, MapPin } from "lucide-react";
+import { siteConfig, addressLines } from "@/lib/site-config";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { EnquiryForm } from "@/components/enquiry/enquiry-form";
 
@@ -39,28 +39,6 @@ export default function ContactPage() {
                         {l}
                       </span>
                     ))}
-                  </dd>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <Phone className="size-5 shrink-0 text-marine" />
-                <div>
-                  <dt className="sr-only">Phone</dt>
-                  <dd>
-                    <a href={b.phoneHref} className="font-semibold hover:underline">
-                      {b.phone}
-                    </a>
-                  </dd>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <MessageCircle className="size-5 shrink-0 text-marine" />
-                <div>
-                  <dt className="sr-only">WhatsApp</dt>
-                  <dd>
-                    <a href={whatsappUrl("Hi, I have a question about an outboard engine.")} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">
-                      WhatsApp {b.phone}
-                    </a>
                   </dd>
                 </div>
               </div>

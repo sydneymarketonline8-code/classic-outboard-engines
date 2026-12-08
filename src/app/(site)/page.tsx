@@ -228,8 +228,8 @@ export default async function HomePage() {
             <Link href="/contact" className="btn-enquire px-6 py-3.5 text-base">
               Send an enquiry
             </Link>
-            <a href={siteConfig.business.phoneHref} className="inline-flex items-center rounded-md border border-white/30 px-6 py-3.5 font-semibold hover:bg-white/10">
-              Call {siteConfig.business.phone}
+            <a href={`mailto:${siteConfig.business.email}`} className="inline-flex items-center rounded-md border border-white/30 px-6 py-3.5 font-semibold hover:bg-white/10">
+              Email us
             </a>
           </div>
         </div>

@@ -39,7 +39,7 @@ export default async function OgImage() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "rgba(255,255,255,0.8)" }}>
           <span>Honda · Mercury · Suzuki · Tohatsu · Yamaha</span>
-          <span>Florence, Alabama · {siteConfig.business.phone}</span>
+          <span>Florence, Alabama</span>
         </div>
       </div>
     ),
