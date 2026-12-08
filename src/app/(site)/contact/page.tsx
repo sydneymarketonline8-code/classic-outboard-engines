@@ -94,9 +94,6 @@ export default function ContactPage() {
                 </div>
               </div>
             </dl>
-            <p className="mt-6 border-t border-navy-700 pt-4 text-xs text-white/60">
-              {b.registrationLabel} {b.registrationNumber}
-            </p>
           </div>
           {b.mapsUrl && (
             <a href={b.mapsUrl} target="_blank" rel="noopener noreferrer" className="block rounded-xl border bg-white p-4 text-sm font-semibold underline">

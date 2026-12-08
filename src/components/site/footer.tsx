@@ -88,7 +88,7 @@ export function Footer() {
       <div className="border-t border-navy-700">
         <div className="container-site flex flex-col gap-2 py-5 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} {b.legalName}. {b.registrationLabel} {b.registrationNumber}.
+            © {new Date().getFullYear()} {b.legalName}.
           </p>
           <p>Prices and availability are confirmed in your written quote.</p>
         </div>

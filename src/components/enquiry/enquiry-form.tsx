@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Turnstile, type TurnstileHandle } from "./turnstile";
-import { cn } from "@/lib/utils";
+import { cn, engineName } from "@/lib/utils";
 
 export type EnquiryEngine = { id: string; title: string; brand: string; hp: number; price?: number | null };
 
@@ -30,13 +30,12 @@ export function EnquiryForm({ engines = [], mode = engines.length ? "engine" : "
   const [state, setState] = useState<EnquiryState>({});
   const [pending, start] = useTransition();
   const [token, setToken] = useState("");
-  const [preferred, setPreferred] = useState<"EMAIL" | "PHONE">("EMAIL");
   const turnstile = useRef<TurnstileHandle>(null);
   const err = (k: string) => state.errors?.[k]?.[0];
 
   const defaultMessage =
     engines.length === 1
-      ? `Hi, I'm interested in the ${engines[0].brand} ${engines[0].title}. Could you send me a quote?`
+      ? `Hi, I'm interested in the ${engineName(engines[0].brand, engines[0].title)}. Could you send me a quote?`
       : engines.length > 1
         ? "Hi, could you quote for the engines listed above?"
         : "";
@@ -53,7 +52,7 @@ export function EnquiryForm({ engines = [], mode = engines.length ? "engine" : "
         if (res.ok) {
           trackLead({
             enquiryType: mode,
-            engines: engines.map((x) => `${x.brand} ${x.title}`),
+            engines: engines.map((x) => engineName(x.brand, x.title)),
             value: engines.length === 1 && engines[0].price ? engines[0].price : undefined,
           });
           if (mode === "list") list.clear();
@@ -82,7 +81,7 @@ export function EnquiryForm({ engines = [], mode = engines.length ? "engine" : "
             {engines.map((x) => (
               <li key={x.id} className="flex items-center justify-between gap-2 text-sm font-semibold">
                 <span>
-                  {x.brand} {x.title}
+                  {engineName(x.brand, x.title)}
                 </span>
                 {onRemoveEngine && engines.length > 1 && (
                   <button type="button" onClick={() => onRemoveEngine(x.id)} className="text-muted-foreground hover:text-foreground" aria-label={`Remove ${x.title}`}>
@@ -102,9 +101,6 @@ export function EnquiryForm({ engines = [], mode = engines.length ? "engine" : "
         <F label="Email" name="email" error={err("email")} required>
           <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" required aria-invalid={!!err("email")} />
         </F>
-        <F label="Phone" name="phone" error={err("phone")} required={preferred === "PHONE"}>
-          <Input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" aria-invalid={!!err("phone")} />
-        </F>
         <F label="ZIP code" name="postcode" error={err("postcode")} hint="Helps us quote delivery">
           <Input id="postcode" name="postcode" autoComplete="postal-code" />
         </F>
@@ -122,31 +118,6 @@ export function EnquiryForm({ engines = [], mode = engines.length ? "engine" : "
       <F label="Message" name="message" error={err("message")} required>
         <Textarea id="message" name="message" rows={4} required defaultValue={defaultMessage} aria-invalid={!!err("message")} />
       </F>
-
-      <fieldset>
-        <legend className="mb-2 text-sm font-medium">How should we contact you?</legend>
-        <div className="flex gap-2">
-          {(["EMAIL", "PHONE"] as const).map((v) => (
-            <label
-              key={v}
-              className={cn(
-                "flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm",
-                preferred === v ? "border-navy bg-navy text-white" : "hover:border-navy",
-              )}
-            >
-              <input
-                type="radio"
-                name="preferredContact"
-                value={v}
-                checked={preferred === v}
-                onChange={() => setPreferred(v)}
-                className="sr-only"
-              />
-              {v === "EMAIL" ? "Email" : "Phone call"}
-            </label>
-          ))}
-        </div>
-      </fieldset>
 
       {/* Honeypot: hidden from people, tempting to bots */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">

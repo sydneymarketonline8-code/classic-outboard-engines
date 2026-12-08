@@ -2,6 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import { siteConfig, absoluteUrl } from "./site-config";
 import { formatHp } from "./format";
+import { engineName } from "./utils";
 
 type EnquiryEmailData = {
   id: string;
@@ -43,7 +44,7 @@ function enginesHtml(engines: EnquiryEmailData["engines"]) {
 
 function enginesText(engines: EnquiryEmailData["engines"]) {
   if (!engines.length) return "General enquiry (no specific engine)";
-  return engines.map((e) => `- ${e.brand} ${e.title} (${e.modelCode}, ${formatHp(e.horsepower)}) ${absoluteUrl(e.path)}`).join("\n");
+  return engines.map((e) => `- ${engineName(e.brand, e.title)} (${e.modelCode}, ${formatHp(e.horsepower)}) ${absoluteUrl(e.path)}`).join("\n");
 }
 
 function getResend() {
@@ -57,7 +58,7 @@ const from = () => process.env.EMAIL_FROM || `${siteConfig.name} <onboarding@res
 export async function sendOwnerNotification(data: EnquiryEmailData): Promise<void> {
   const to = process.env.ENQUIRY_NOTIFY_EMAIL;
   const adminLink = absoluteUrl(`/admin/enquiries/${data.id}`);
-  const subject = `New enquiry: ${data.engines[0] ? `${data.engines[0].brand} ${data.engines[0].title}` : "General"} – ${data.name}`;
+  const subject = `New enquiry: ${data.engines[0] ? engineName(data.engines[0].brand, data.engines[0].title) : "General"} – ${data.name}`;
   const html = `
     <div style="font-family:Inter,Arial,sans-serif;font-size:15px;color:#0f172a;max-width:640px">
       <h2 style="margin:0 0 12px">New enquiry from ${escapeHtml(data.name)}</h2>
